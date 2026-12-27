@@ -1,0 +1,87 @@
+format_version = 1
+name = "physics-rl"
+version = 4
+kind = "rl_transitions"
+tags = [
+    "domain=physics",
+    "generated=yes",
+    "use=rl",
+]
+notes = "RL transitions from tuned physics sweep"
+record_schema = "engine-data/record/v3"
+
+[[members]]
+run_id = "run-bdf7b293c4c0a9f6"
+
+[[members]]
+run_id = "run-7d5507560fae9600"
+
+[[members]]
+run_id = "run-00b6cae1165d4cf5"
+
+[[members]]
+run_id = "run-fc4fd952922694ea"
+
+[[members]]
+run_id = "run-4ee15922d07df7a6"
+step_start = 0
+step_end = 30
+
+[[members]]
+run_id = "run-f79eb563d29b6d11"
+
+[[splits.train]]
+run_id = "run-7d5507560fae9600"
+
+[[splits.train]]
+run_id = "run-00b6cae1165d4cf5"
+
+[[splits.train]]
+run_id = "run-fc4fd952922694ea"
+
+[[splits.train]]
+run_id = "run-f79eb563d29b6d11"
+
+[[splits.val]]
+run_id = "run-4ee15922d07df7a6"
+step_start = 0
+step_end = 30
+
+[[splits.test]]
+run_id = "run-bdf7b293c4c0a9f6"
+
+[stats]
+run_count = 6
+record_count = 74
+entity_count_at_start = 126
+
+[stats.split_record_counts]
+test = 13
+train = 55
+val = 6
+
+[lineage]
+run_ids = [
+    "run-00b6cae1165d4cf5",
+    "run-4ee15922d07df7a6",
+    "run-7d5507560fae9600",
+    "run-bdf7b293c4c0a9f6",
+    "run-f79eb563d29b6d11",
+    "run-fc4fd952922694ea",
+]
+scenario_hashes = [
+    "0c13791b5af06c78",
+    "1318cd016beb0c80",
+    "62d7d16ecefe6173",
+    "8c68c4e61dcb3d35",
+    "a3f1c68be37b6b6d",
+    "e762ba286530c041",
+]
+final_state_hashes = [
+    "8ad424b471e10505",
+    "9b8cc0d35a8424a5",
+    "a9e95739ce4119e5",
+    "a9e9e827f4feb6d1",
+    "c98918054d71a6e0",
+    "ea3f61d68558cd3c",
+]

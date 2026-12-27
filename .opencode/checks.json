@@ -1,0 +1,18 @@
+{
+  "scene3d": {
+    "cmd": "./scripts/shot.sh scene3d .opencode/artifacts/check-scene3d.png",
+    "show": ".opencode/artifacts/check-scene3d.png"
+  },
+  "scene2d": {
+    "cmd": "./scripts/shot.sh scene2d .opencode/artifacts/check-scene2d.png",
+    "show": ".opencode/artifacts/check-scene2d.png"
+  },
+  "data": {
+    "cmd": "./scripts/shot.sh data .opencode/artifacts/check-data.png",
+    "show": ".opencode/artifacts/check-data.png"
+  },
+  "fullscreen": {
+    "cmd": "./scripts/shot.sh fullscreen .opencode/artifacts/check-fullscreen.png",
+    "show": ".opencode/artifacts/check-fullscreen.png"
+  }
+}

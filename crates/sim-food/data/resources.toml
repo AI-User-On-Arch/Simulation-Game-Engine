@@ -1,0 +1,84 @@
+# Resource kinds for the food-production domain.
+# Composition values are mass fractions (protein, fat, carbohydrate).
+# The remainder (1 - protein - fat - carb) is moisture, ash, and fiber.
+
+[[resources]]
+id = "soybean"
+name = "Soybean"
+default_mass_kg = 100.0
+[resources.composition]
+protein = 0.36
+fat = 0.20
+carb = 0.30
+
+[[resources]]
+id = "soy_oil"
+name = "Soybean Oil"
+default_mass_kg = 1.0
+[resources.composition]
+protein = 0.0
+fat = 0.97
+carb = 0.0
+
+[[resources]]
+id = "soy_meal"
+name = "Soybean Meal"
+default_mass_kg = 1.0
+[resources.composition]
+protein = 0.42
+fat = 0.03
+carb = 0.35
+
+[[resources]]
+id = "wheat"
+name = "Wheat Grain"
+default_mass_kg = 100.0
+[resources.composition]
+protein = 0.13
+fat = 0.025
+carb = 0.70
+
+[[resources]]
+id = "flour"
+name = "Wheat Flour"
+default_mass_kg = 1.0
+[resources.composition]
+protein = 0.11
+fat = 0.015
+carb = 0.74
+
+[[resources]]
+id = "bran"
+name = "Wheat Bran"
+default_mass_kg = 1.0
+[resources.composition]
+protein = 0.15
+fat = 0.04
+carb = 0.52
+
+[[resources]]
+id = "milk"
+name = "Whole Milk"
+default_mass_kg = 100.0
+[resources.composition]
+protein = 0.033
+fat = 0.036
+carb = 0.048
+
+[[resources]]
+id = "cream"
+name = "Cream"
+default_mass_kg = 1.0
+[resources.composition]
+protein = 0.015
+fat = 0.36
+carb = 0.03
+
+[[resources]]
+id = "skim_milk"
+name = "Skim Milk"
+default_mass_kg = 1.0
+[resources.composition]
+protein = 0.034
+fat = 0.001
+carb = 0.049

@@ -1,0 +1,106 @@
+# Physics demo: rigid spheres (behavior = "physics") falling under gravity in a box,
+# with immovable obstacles (behavior = "static"), contact friction and sphere-sphere
+# collisions. Gravity/damping/restitution/friction are scenario-wide defaults.
+seed = 42
+fixed_dt = 0.016666667
+half_extent = 2.0
+gravity = [0.0, -9.81, 0.0]
+damping = 0.05
+restitution = 0.75
+friction = 0.25
+substeps = 4
+
+# Per-kind/entity overrides: declare the optional physics params on the kind, then
+# entities/spawn rules may override them (scenario values above stay the fallback).
+[kinds.ball]
+behavior = "physics"
+shape = "icosahedron"
+params = { restitution = { type = "f32", default = 0.75, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.05, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.25, min = 0.0, max = 1.0 } }
+
+# Static obstacles: immovable collider spheres (entity ids 0..2).
+[[entities]]
+kind = "obstacle"
+position = [-0.6, 0.4, 0.0]
+params = { size = 0.25 }
+
+[[entities]]
+kind = "obstacle"
+position = [0.7, 0.9, 0.1]
+params = { size = 0.2 }
+
+[[entities]]
+kind = "obstacle"
+position = [0.0, 1.6, -0.5]
+params = { size = 0.18 }
+
+# Dynamic balls (entity ids 3..4) plus bulk spawns below.
+[[entities]]
+kind = "ball"
+position = [-0.8, 1.2, 0.0]
+velocity = [0.8, 0.0, 0.0]
+params = { size = 0.09, restitution = 0.95 }
+
+[[entities]]
+kind = "ball"
+position = [0.8, 1.6, 0.2]
+velocity = [-0.6, 0.0, -0.2]
+params = { size = 0.08, restitution = 0.2 }
+
+[[spawn]]
+kind = "ball"
+count = 24
+distribution = "uniform"
+region = { type = "box", min = [-1.4, 0.0, -1.4], max = [1.4, 1.5, 1.4] }
+overrides = { size = { min = 0.05, max = 0.09 }, speed = { min = 0.0, max = 0.8 } }
+
+[[spawn]]
+kind = "ball"
+count = 27
+distribution = "grid"
+region = { type = "box", min = [-1.0, 0.9, -1.0], max = [1.0, 1.3, 1.0] }
+overrides = { size = 0.07, speed = 0.0 }
+
+[[asserts]]
+step = 0
+target = "entity_count"
+op = "eq"
+value = 56
+
+[[asserts]]
+step = 120
+target = "entity_count"
+op = "eq"
+value = 56
+
+[[asserts]]
+step = 120
+target = "mean_speed"
+op = "between"
+min = 0.1
+max = 6.0
+
+[[asserts]]
+step = 120
+target = "min_speed"
+op = "ge"
+value = 0.0
+
+# A static obstacle never moves (entity 0 stays at y = 0.4).
+[[asserts]]
+step = 120
+target = "entity"
+entity = 0
+field = "position.y"
+op = "between"
+min = 0.399
+max = 0.401
+
+# Dynamic explicit ball 3 stays inside the box: |y| <= half_extent - size = 1.91.
+[[asserts]]
+step = 120
+target = "entity"
+entity = 3
+field = "position.y"
+op = "between"
+min = -1.91
+max = 1.91

@@ -1,0 +1,36 @@
+# Scenario: a small soy pressing line with one heated reactor.
+# 100 kg of soybean is charged into press-1; over time it is converted to
+# 18 kg soybean oil and 82 kg soybean meal (mass-balanced).
+
+id = "soy_press_line"
+name = "Soy Press Line"
+seed = 42
+fixed_dt = 0.5
+
+[[equipment]]
+id = "press-1"
+name = "Oil Press 1"
+kind = "press"
+temperature_c = 90.0
+process = "soy_press"
+enabled = true
+
+[[equipment]]
+id = "mill-cold"
+name = "Cold Mill (idle)"
+kind = "mixer"
+temperature_c = 15.0
+process = "wheat_mill"
+enabled = true
+
+[[batches]]
+id = "soy-feed-1"
+resource = "soybean"
+mass_kg = 100.0
+location = "press-1"
+
+[[batches]]
+id = "wheat-feed-1"
+resource = "wheat"
+mass_kg = 50.0
+location = "mill-cold"

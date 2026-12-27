@@ -1,0 +1,21 @@
+# Game controls sidecar for scenarios/mechanics_demo.toml (free-roam).
+[controls]
+kind = "player"
+move_impulse = 2.0
+jump_impulse = 4.7
+move_plane = "xz"
+control_mode = "continuous"
+grab_key = "KeyE"
+throw_key = "5"
+carry_reach = 0.9
+carry_offset = 0.55
+carry_height = 0.5
+throw_speed = 6.0
+throw_up = 1.5
+
+[controls.keys]
+left = "KeyA"
+right = "KeyD"
+forward = "KeyW"
+back = "KeyS"
+jump = "Space"

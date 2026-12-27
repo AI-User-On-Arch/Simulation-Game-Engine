@@ -1,0 +1,21 @@
+# Game controls/objective for scenarios/stairs_test.toml: hold forward to climb.
+[controls]
+kind = "player"
+move_impulse = 1.5
+jump_impulse = 4.7
+move_plane = "xz"
+control_mode = "continuous"
+
+[controls.keys]
+left = "KeyA"
+right = "KeyD"
+forward = "KeyW"
+back = "KeyS"
+jump = "Space"
+
+# Goal on the top step surface (top y=-3.3 + player radius 0.24 = -3.06).
+# No max_steps => no time limit.
+[objective]
+type = "reach_zone"
+center = [0.0, -3.06, 0.75]
+radius = 0.20

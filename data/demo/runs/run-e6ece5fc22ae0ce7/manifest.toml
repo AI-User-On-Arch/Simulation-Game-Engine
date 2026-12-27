@@ -1,0 +1,29 @@
+format_version = 1
+run_id = "run-e6ece5fc22ae0ce7"
+scenario_path = "scenarios/physics.toml"
+scenario_hash = "140be8c688619073"
+seed = 42
+fixed_dt = 0.016666668
+engine_version = "0.1.0"
+source = "manual"
+steps = 80
+sample_every = 8
+sample_count = 11
+entity_count = 56
+initial_state_hash = "2e20086e99a4a8d7"
+final_state_hash = "fe6a3af3f70f8d34"
+tags = [
+    "difficulty=hard",
+    "generated=yes",
+    "group=baseline",
+]
+notes = "obstacle stress run"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "e6f3ee3efb82ba64"
+events_total = 1061
+
+[events_by_kind]
+dynamic_pair = 382
+static_obstacle = 611
+wall = 68

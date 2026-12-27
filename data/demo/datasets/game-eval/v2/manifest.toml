@@ -1,0 +1,46 @@
+format_version = 1
+name = "game-eval"
+version = 2
+kind = "evaluation"
+tags = [
+    "domain=game",
+    "generated=yes",
+    "use=eval",
+]
+notes = "Game objective outcomes (win/loss)"
+record_schema = "engine-data/record/v3"
+
+[[members]]
+run_id = "run-4d273e5ddbf7bba7"
+
+[[members]]
+run_id = "run-d1dea0cca6eb4b1e"
+
+[splits]
+test = []
+
+[[splits.train]]
+run_id = "run-4d273e5ddbf7bba7"
+
+[[splits.val]]
+run_id = "run-d1dea0cca6eb4b1e"
+
+[stats]
+run_count = 2
+record_count = 38
+entity_count_at_start = 250
+
+[stats.split_record_counts]
+train = 25
+val = 13
+
+[lineage]
+run_ids = [
+    "run-4d273e5ddbf7bba7",
+    "run-d1dea0cca6eb4b1e",
+]
+scenario_hashes = ["7ece101cb328b49d"]
+final_state_hashes = [
+    "169562414f1784ab",
+    "ecec1bdbd3331244",
+]

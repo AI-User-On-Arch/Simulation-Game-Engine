@@ -1,0 +1,1206 @@
+# Game test level using the procedural Blender assets: separated stations with
+# clear approach lanes for stairs, ramp, carry/throw crates, collision/jump, and
+# the 8 mechanics props (walls, bridge, curved wall, conveyor, button->door,
+# elevator). half_extent = 16, floor y = -16, free-roam (no [objective] in sidecar).
+#
+#   Player spawn:  [-3.0, -15.6, -3.0]   (center-south, clear)
+#   STAIRS:        [-4.0, -15.4, 3.0]    (front lane z < 2.25, back lane z > 3.75)
+#   RAMP:          [ 4.0, -15.65, 3.0]   (collider_ramp axis -z, clear lane +Z)
+#   GRAB CRATES:   center-left x -2.6..0.0, z -0.2..1.6 (spaced >= 1.2 m, clear lanes)
+#   COLLISION:     two box_big stacked at [-10.6, -15.55/-14.65, -2.6]
+#   WALLS:         left-top wall [-6.0, -15.5, 4.8], tall [-6.0, -15.0, 6.6]
+#   ROOM:          walled room_tall enclosure x 2.25..7.25, z 3.5..7.5
+#                  (2.0 m panels), doorway south at [4.75,-15.2,3.5] for
+#                  interactive "room_door" (E toggles swing open, reach 1.2)
+#   BRIDGE:        top-center [0.0, -15.85, 5.8] (deck top y=-15.7)
+#   CURVED WALL:   bottom-left [-6.3, -15.5, -6.3] (90-degree arc r=1.0)
+#   CONVEYOR:      right [6.0, -15.86, -3.0], dir +Z speed 1.5 + crate [6.0,-15.42,-3.3]
+#   BUTTON->DOOR:  left [-6.0, -15.945, -2.2] -> gate "gate" [-6.0, -15.2, -0.8]
+#   ELEVATOR:      right [6.0, -15.9, 2.0] (pingpong Y 2.0) + crate [6.0,-15.48,2.0]
+#   Small crate field: 3 spawned 0.5 m crates at x 3.0..3.8, z -5.5..-4.6
+seed = 41
+fixed_dt = 0.016666667
+half_extent = 16.0
+gravity = [0.0, -9.81, 0.0]
+damping = 0.05
+restitution = 0.35
+friction = 0.35
+substeps = 4
+
+[kinds.player]
+behavior = "physics"
+shape = "capsule"
+asset = "runner_v2"
+params = { size = { type = "f32", default = 0.24, min = 0.05, max = 0.4, unit = "world units" }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.1, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.02, min = 0.0, max = 1.0 }, collider_height = { type = "f32", default = 1.0, min = 0.3, max = 4.0, unit = "world units" } }
+
+[kinds.crate]
+behavior = "physics"
+shape = "cube"
+asset = "crate"
+params = { size = { type = "f32", default = 0.3, min = 0.08, max = 0.5, unit = "world units" }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.2, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.45, min = 0.0, max = 1.0 } }
+
+[kinds.crate_rounded]
+behavior = "physics"
+shape = "cube"
+asset = "crate_rounded"
+params = { size = { type = "f32", default = 0.3, min = 0.08, max = 0.5, unit = "world units" }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.22, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.4, min = 0.0, max = 1.0 } }
+
+[kinds.box_big]
+behavior = "static"
+shape = "cube"
+asset = "box_big"
+params = { size = { type = "f32", default = 0.45, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.ramp_wedge]
+behavior = "static"
+shape = "box"
+asset = "ramp_wedge"
+params = { size = { type = "f32", default = 0.35, min = 0.05, max = 0.5, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.0, min = 0.0, max = 1.0 } }
+
+[kinds.stairs]
+behavior = "static"
+shape = "box"
+asset = "stairs"
+params = { size = { type = "f32", default = 0.6, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.0, min = 0.0, max = 1.0 } }
+
+[kinds.wall]
+behavior = "static"
+shape = "box"
+asset = "wall"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.wall_tall]
+behavior = "static"
+shape = "box"
+asset = "wall_tall"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.wall_tall_1m]
+behavior = "static"
+shape = "box"
+asset = "wall_tall_1m"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.bridge]
+behavior = "static"
+shape = "box"
+asset = "bridge"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.elevator_platform]
+behavior = "static"
+shape = "box"
+asset = "elevator_platform"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.button]
+behavior = "static"
+shape = "box"
+asset = "button"
+params = { size = { type = "f32", default = 0.05, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.door]
+behavior = "static"
+shape = "box"
+asset = "door"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.wall_curved]
+behavior = "static"
+shape = "box"
+asset = "wall_curved"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.conveyor]
+behavior = "static"
+shape = "box"
+asset = "conveyor"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.ball]
+behavior = "physics"
+shape = "sphere"
+asset = "ball"
+params = { size = { type = "f32", default = 0.2, min = 0.05, max = 0.25, unit = "world units" }, speed = { type = "f32", default = 1.0, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.5, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.05, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.35, min = 0.0, max = 1.0 } }
+
+[kinds.ball_heavy]
+behavior = "physics"
+shape = "sphere"
+asset = "ball_heavy"
+params = { size = { type = "f32", default = 0.3, min = 0.05, max = 0.5, unit = "world units" }, speed = { type = "f32", default = 0.8, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.35, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.08, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.4, min = 0.0, max = 1.0 } }
+
+[kinds.bridge_high]
+behavior = "static"
+shape = "box"
+asset = "bridge_high"
+params = { size = { type = "f32", default = 0.8, min = 0.05, max = 1.5, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.moving_platform]
+behavior = "static"
+shape = "box"
+asset = "moving_platform"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.rotating_platform]
+behavior = "static"
+shape = "box"
+asset = "rotating_platform"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.door_slide]
+behavior = "static"
+shape = "box"
+asset = "door_slide"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+# Player (id 0) spawn: center-south, clear of all stations.
+[kinds.lever]
+behavior = "static"
+shape = "box"
+asset = "lever"
+params = { size = { type = "f32", default = 0.3, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.spring_pad]
+behavior = "static"
+shape = "box"
+asset = "spring_pad"
+params = { size = { type = "f32", default = 0.15, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.key]
+behavior = "static"
+shape = "box"
+asset = "key"
+params = { size = { type = "f32", default = 0.06, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.target]
+behavior = "static"
+shape = "box"
+asset = "target"
+params = { size = { type = "f32", default = 0.03, min = 0.01, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.checkpoint]
+behavior = "static"
+shape = "box"
+asset = "checkpoint"
+params = { size = { type = "f32", default = 0.6, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.spikes]
+behavior = "static"
+shape = "box"
+asset = "spikes"
+params = { size = { type = "f32", default = 0.125, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.seesaw]
+behavior = "static"
+shape = "box"
+asset = "seesaw"
+params = { size = { type = "f32", default = 0.225, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 }, seesaw_half_length = { type = "f32", default = 1.0, min = 0.1, max = 5.0, unit = "world units" }, seesaw_half_width = { type = "f32", default = 0.25, min = 0.05, max = 2.0, unit = "world units" }, seesaw_thickness = { type = "f32", default = 0.08, min = 0.01, max = 1.0, unit = "world units" }, seesaw_pivot_height = { type = "f32", default = 0.225, min = 0.05, max = 5.0, unit = "world units" }, seesaw_max_tilt_deg = { type = "f32", default = 15.0, min = 0.0, max = 45.0, unit = "deg" }, seesaw_tilt_speed_deg = { type = "f32", default = 90.0, min = 0.0, max = 720.0, unit = "deg/s" } }
+
+[kinds.crate_breakable]
+behavior = "static"
+shape = "box"
+asset = "crate_breakable"
+params = { size = { type = "f32", default = 0.3, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.launcher]
+behavior = "static"
+shape = "box"
+asset = "launcher"
+params = { size = { type = "f32", default = 0.25, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.wind_fan]
+behavior = "static"
+shape = "box"
+asset = "wind_fan"
+params = { size = { type = "f32", default = 0.5, min = 0.02, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.vent]
+behavior = "static"
+shape = "box"
+asset = "vent"
+params = { size = { type = "f32", default = 0.04, min = 0.02, max = 0.5, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.pad_ice]
+behavior = "static"
+shape = "box"
+asset = "pad_ice"
+params = { size = { type = "f32", default = 0.03, min = 0.01, max = 0.6, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.pad_mud]
+behavior = "static"
+shape = "box"
+asset = "pad_mud"
+params = { size = { type = "f32", default = 0.03, min = 0.01, max = 0.6, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 }, mud_speed_factor = { type = "f32", default = 0.4, min = 0.05, max = 1.0, unit = "factor" } }
+
+[kinds.tree]
+behavior = "static"
+shape = "box"
+asset = "tree"
+params = { size = { type = "f32", default = 1.6, min = 0.05, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.tree_pine]
+behavior = "static"
+shape = "box"
+asset = "tree_pine"
+params = { size = { type = "f32", default = 1.9, min = 0.05, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.rock]
+behavior = "static"
+shape = "box"
+asset = "rock"
+params = { size = { type = "f32", default = 0.4, min = 0.02, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.bush]
+behavior = "static"
+shape = "box"
+asset = "bush"
+params = { size = { type = "f32", default = 0.25, min = 0.02, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.fence]
+behavior = "static"
+shape = "box"
+asset = "fence"
+params = { size = { type = "f32", default = 0.4, min = 0.02, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.hedge]
+behavior = "static"
+shape = "box"
+asset = "hedge"
+params = { size = { type = "f32", default = 0.45, min = 0.02, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.sign]
+behavior = "static"
+shape = "box"
+asset = "sign"
+params = { size = { type = "f32", default = 0.6, min = 0.02, max = 2.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+# ============================================================================
+# Layout: Spawn Plaza SW | Button Gate wall z=-0.8 | Physics Yard NW
+# (x -12..-2, z 0.5..11.5) | Bridge & Ramps north-centre | Conveyor Bay SE
+# (x 3.5..9, z -7.5..-2) | Room centre-east (2.25..7.25, 3.5..7.5) |
+# Elevator Tower east (8.5..11, 0.5..2.75) | Slide Door passage (x 9..10.5,
+# z 4..8) | Garden north strip (z 9.6..11.5). All walls 2 m aligned panels.
+# ============================================================================
+# ==== Spawn Plaza (south-west): player 0, clear spawn lane ====
+[[entities]]
+kind = "player"
+position = [6.0, -15.6, -8.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.24 }
+
+# ==== Bridge & Ramps (north-centre): stairs 1, ramp 2, bridge 12, high deck 31 ====
+[[entities]]
+kind = "stairs"
+position = [-11.5, -15.4, -4.5]
+params = { size = 0.6 }
+collider_boxes = [
+    { center = [0.0, -0.5, -0.75], half_extents = [0.6, 0.1, 0.15] },
+    { center = [0.0, -0.4, -0.45], half_extents = [0.6, 0.2, 0.15] },
+    { center = [0.0, -0.3, -0.15], half_extents = [0.6, 0.3, 0.15] },
+    { center = [0.0, -0.2, 0.15], half_extents = [0.6, 0.4, 0.15] },
+    { center = [0.0, -0.1, 0.45], half_extents = [0.6, 0.5, 0.15] },
+    { center = [0.0, 0.0, 0.75], half_extents = [0.6, 0.6, 0.15] },
+]
+
+[[entities]]
+kind = "ramp_wedge"
+position = [-6.0, -15.65, -4.5]
+params = { size = 0.35 }
+collider_ramp = { axis = "-z", width = 0.70, length = 0.509347, height = 0.254674 }
+
+# Spawn Plaza crates/boxes (ids 3..8): crate 5 holds the Button Gate plate
+[[entities]]
+kind = "crate"
+position = [7.6, -15.7, -12.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+[[entities]]
+kind = "crate"
+position = [3.8, -15.7, -5.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+[[entities]]
+kind = "crate"
+position = [-9.2, -15.7, 7.2]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+[[entities]]
+kind = "crate_rounded"
+position = [5.4, -15.7, -4.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+[[entities]]
+kind = "box_big"
+position = [4.0, -15.55, -12.0]
+params = { size = 0.45 }
+
+[[entities]]
+kind = "box_big"
+position = [4.0, -14.65, -12.0]
+params = { size = 0.45 }
+
+# ==== Conveyor Bay (south-east): curved wall 11, conveyor 13 + crate 14 ====
+[[entities]]
+kind = "wall_curved"
+position = [2.8, -15.5, 2.8]
+collider_arc = { radius = 1.0, thickness = 0.25, height = 1.0, start_angle = 0.0, arc_deg = 90.0 }
+
+[[entities]]
+kind = "bridge"
+position = [-8.0, -15.85, -12.5]
+# deck slab world y -16..-15.85 (walk top floor+0.15); side rails 0.15 high at z=+-0.35.
+collider_boxes = [
+    { center = [0.0, -0.075, 0.0], half_extents = [1.5, 0.075, 0.4] },
+    { center = [0.0, 0.075, 0.35], half_extents = [1.5, 0.075, 0.05] },
+    { center = [0.0, 0.075, -0.35], half_extents = [1.5, 0.075, 0.05] },
+]
+
+[[entities]]
+kind = "conveyor"
+position = [-11.5, -15.86, -9.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.45, 0.14, 1.0] }]
+conveyor = { dir = "+z", speed = 1.5 }
+
+[[entities]]
+kind = "crate"
+position = [-11.5, -15.42, -9.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+# ==== Button Gate: button 15, gate door 16, hold crate 5 ====
+[[entities]]
+kind = "button"
+position = [-11.0, -15.945, 7.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.2, 0.055, 0.2] }]
+trigger_door = "gate"
+
+[[entities]]
+kind = "door"
+name = "gate"
+position = [-11.0, -15.2, 10.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.8, 0.06] }]
+door = { open = "swing" }
+
+# ==== Elevator Tower (east): deck 17 + rider crate 18, walls open south ====
+[[entities]]
+kind = "elevator_platform"
+position = [-5.0, -15.9, -11.0]
+collider_boxes = [{ center = [0.0, 0.06, 0.0], half_extents = [0.6, 0.06, 0.6] }]
+elevator = { axis = "y", range = 2.0, speed = 1.0, mode = "pingpong", phase = 0.0 }
+
+[[entities]]
+kind = "crate"
+position = [-5.0, -15.48, -11.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+# ==== Room (cell B1, enclosed ring, south doorway x=0, E-interact door) ====
+
+[[entities]]
+kind = "door"
+name = "room_door"
+position = [-6.5, -15.2, 2.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.8, 0.06] }]
+door = { open = "swing", interact = true }
+
+# ==== Physics Yard (north-west, walled): rows z=2.4/4.6/6.8/9.2 ====
+[[entities]]
+kind = "ball"
+position = [5.0, -15.8, 5.0]
+velocity = [1.2, 0.0, 0.8]
+
+[[entities]]
+kind = "ball_heavy"
+position = [8.0, -15.7, 5.0]
+velocity = [0.8, 0.0, 0.6]
+
+[[entities]]
+kind = "bridge_high"
+position = [-8.0, -15.2, -8.0]
+# below-deck block world y -16..-14.95; deck slab -14.95..-14.8 (walk top floor+1.2);
+# side rails world -14.8..-14.4 (floor+1.2..1.6) at z=+-0.35; union = full visual bounds 3x1.6x0.8.
+collider_boxes = [
+    { center = [0.0, -0.275, 0.0], half_extents = [1.5, 0.525, 0.4] },
+    { center = [0.0, 0.325, 0.0], half_extents = [1.5, 0.075, 0.4] },
+    { center = [0.0, 0.6, 0.35], half_extents = [1.5, 0.2, 0.05] },
+    { center = [0.0, 0.6, -0.35], half_extents = [1.5, 0.2, 0.05] },
+]
+
+[[entities]]
+kind = "moving_platform"
+position = [11.0, -15.9, 5.0]
+# Thin deck collider: floor y=-16 .. deck top y=-15.84 (deck_top_y 0.16 at floor).
+collider_boxes = [{ center = [0.0, -0.02, 0.0], half_extents = [0.6, 0.08, 0.6] }]
+# Horizontal pingpong along +X inside the NE room: x 11 -> 13 (east wall inner face 13.875).
+elevator = { axis = "x", range = 2.0, speed = 1.0, mode = "pingpong", phase = 0.0 }
+
+[[entities]]
+kind = "rotating_platform"
+position = [5.0, -15.9, 7.5]
+collider_boxes = [{ center = [0.0, -0.02, 0.0], half_extents = [0.7, 0.08, 0.7] }]
+
+# ==== Slide Door passage (east, north of Elevator Tower) ====
+[[entities]]
+kind = "door_slide"
+name = "slide_door"
+position = [-4.0, -15.2, -7.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.8, 0.06] }]
+door = { open = "slide", interact = true }
+
+# Room contents (ids 35..39): lever, spring pad, key, target, checkpoint
+[[entities]]
+kind = "lever"
+name = "street_lever"
+position = [-4.2, -15.7, 5.2]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.175, 0.3, 0.175] }]
+
+[[entities]]
+kind = "spring_pad"
+name = "launch_pad"
+position = [-4.5, -15.85, 8.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.4, 0.15, 0.4] }]
+
+[[entities]]
+kind = "key"
+name = "demo_key"
+position = [-11.5, -15.94, 12.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.175, 0.06, 0.04] }]
+
+[[entities]]
+kind = "target"
+name = "target_pad"
+position = [-7.0, -15.97, 12.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.4, 0.03, 0.4] }]
+
+[[entities]]
+kind = "checkpoint"
+name = "checkpoint_flag"
+position = [-3.8, -15.4, 12.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.075, 0.6, 0.2] }]
+
+# Physics Yard row props (ids 40..47)
+[[entities]]
+kind = "spikes"
+name = "spike_strip"
+position = [11.0, -15.875, 7.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.125, 0.5] }]
+
+[[entities]]
+kind = "seesaw"
+name = "demo_seesaw"
+position = [8.0, -15.775, 7.5]
+# collider_boxes only fit the visual asset (2.0 x 0.45 x 0.5); physics uses the pivot plank.
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 0.225, 0.25] }]
+
+[[entities]]
+kind = "crate_breakable"
+name = "breakable_crate"
+position = [11.0, -15.7, 10.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.3, 0.3, 0.3] }]
+
+[[entities]]
+kind = "launcher"
+name = "demo_launcher"
+position = [5.0, -15.75, 12.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.4, 0.25, 0.4] }]
+
+[[entities]]
+kind = "wind_fan"
+name = "lane_fan"
+position = [8.0, -15.5, 12.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.5, 0.15] }]
+
+[[entities]]
+kind = "vent"
+name = "floor_vent"
+position = [11.0, -15.96, 12.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.3, 0.04, 0.3] }]
+
+[[entities]]
+kind = "pad_ice"
+name = "ice_patch"
+position = [5.0, -15.97, 10.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.6, 0.03, 0.6] }]
+
+[[entities]]
+kind = "pad_mud"
+name = "mud_patch"
+position = [8.0, -15.97, 10.0]
+params = { mud_speed_factor = 0.4 }
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.6, 0.03, 0.6] }]
+
+# ==== Garden (north planter strip, ids 48..53) ====
+[[entities]]
+kind = "tree"
+name = "oak_a"
+position = [12.0, -14.4, -11.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.8, 1.6, 0.8] }]
+
+[[entities]]
+kind = "tree_pine"
+name = "pine_a"
+position = [10.2, -14.1, -12.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.7, 1.9, 0.7] }]
+
+[[entities]]
+kind = "rock"
+name = "boulder_a"
+position = [12.3, -15.6, -5.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.6, 0.4, 0.5] }]
+
+[[entities]]
+kind = "bush"
+name = "bush_a"
+position = [11.0, -15.75, -8.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.4, 0.25, 0.4] }]
+
+[[entities]]
+kind = "fence"
+name = "fence_south"
+position = [10.5, -15.6, -3.4]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 0.4, 0.05] }]
+
+[[entities]]
+kind = "hedge"
+name = "hedge_north"
+position = [9.6, -15.55, -10.2]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 0.45, 0.25] }]
+
+# Spawn Plaza sign (id 54)
+[[entities]]
+kind = "sign"
+name = "sign_east"
+position = [8.2, -15.4, -3.2]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.4, 0.6, 0.06] }]
+
+# ==== Room wall rings (NW, NE, SW): 2 m panels, 6 per side, one doorway gap per room ====
+[[entities]]
+kind = "wall_tall"
+position = [-13.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-11.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-9.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-7.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-5.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-3.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-13.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-11.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-9.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-5.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-3.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, 3.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, 5.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, 7.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, 9.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, 11.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, 13.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, 3.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, 5.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, 7.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, 9.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, 11.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, 13.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [3.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [5.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [7.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [9.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [11.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [13.0, -15.0, 14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [3.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [5.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [9.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [11.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [13.0, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [2.0, -15.0, 3.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [2.0, -15.0, 5.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [2.0, -15.0, 7.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [2.0, -15.0, 9.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [2.0, -15.0, 11.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [2.0, -15.0, 13.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [14.0, -15.0, 3.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [14.0, -15.0, 5.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [14.0, -15.0, 7.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [14.0, -15.0, 9.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [14.0, -15.0, 11.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [14.0, -15.0, 13.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-13.0, -15.0, -2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-11.0, -15.0, -2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-9.0, -15.0, -2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-5.0, -15.0, -2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-3.0, -15.0, -2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-13.0, -15.0, -14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-11.0, -15.0, -14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-9.0, -15.0, -14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-7.0, -15.0, -14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-5.0, -15.0, -14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-3.0, -15.0, -14.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, -13.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, -11.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, -9.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, -7.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, -5.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-14.0, -15.0, -3.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, -13.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, -11.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, -9.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, -7.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, -5.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-2.0, -15.0, -3.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+# ==== SW slide corridor walls (east side, open north/south) ====
+[[entities]]
+kind = "wall_tall"
+position = [-4.7, -15.0, -8.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-4.7, -15.0, -6.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-3.3, -15.0, -8.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-3.3, -15.0, -6.0]
+rotation = [0.0, 90.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.125, 1.0, 1.0] }]
+
+# ==== Doorway sealers (1 m filler + 1 m doors filling each 2 m room opening) ====
+# NW south z=2 opening x[-8,-6]: filler covers -8..-7, room_door covers -7..-6.
+[[entities]]
+kind = "wall_tall_1m"
+position = [-7.5, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 1.0, 0.125] }]
+
+# NE south z=2 opening x[6,8]: filler covers 6..7, physics_door covers 7..8.
+[[entities]]
+kind = "wall_tall_1m"
+position = [6.5, -15.0, 2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 1.0, 0.125] }]
+
+[[entities]]
+kind = "door"
+name = "physics_door"
+position = [7.5, -15.2, 2.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.8, 0.06] }]
+door = { open = "swing", interact = true }
+
+# SW north z=-2 opening x[-8,-6]: mechanics_door covers -8..-7, filler covers -7..-6.
+[[entities]]
+kind = "door"
+name = "mechanics_door"
+position = [-7.5, -15.2, -2.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.8, 0.06] }]
+door = { open = "swing", interact = true }
+
+[[entities]]
+kind = "wall_tall_1m"
+position = [-6.5, -15.0, -2.0]
+rotation = [0.0, 0.0, 0.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 1.0, 0.125] }]
+
+[[locations]]
+name = "Spawn Plaza"
+position = [6.0, -15.6, -7.5]
+
+[[locations]]
+name = "Room"
+position = [-8.0, -15.6, 5.0]
+
+[[locations]]
+name = "Conveyor Bay"
+position = [-9.8, -15.6, -10.8]
+
+[[locations]]
+name = "Button Gate"
+position = [-9.3, -15.6, 8.5]
+
+[[locations]]
+name = "Slide Door"
+position = [-4.0, -15.6, -5.4]
+
+[[locations]]
+name = "Elevator"
+position = [-5.8, -15.6, -9.5]
+
+[[locations]]
+name = "Bridge & Ramps"
+position = [-8.0, -15.6, -5.8]
+
+[[locations]]
+name = "Physics Yard"
+position = [7.0, -15.6, 3.8]
+
+[[locations]]
+name = "Garden"
+position = [11.5, -15.6, -6.8]
+
+# Small clean crate field (3 spawned 0.5 m cubes, ids 19..21), right-south.
+[[spawn]]
+kind = "crate"
+count = 3
+distribution = "uniform"
+region = { type = "box", min = [4.8, -15.7, -10.2], max = [8.0, -15.7, -8.2] }
+overrides = { size = 0.25, speed = 0.0 }
+
+[[asserts]]
+step = 0
+target = "entity_count"
+op = "eq"
+value = 125
+
+[[asserts]]
+step = 120
+target = "entity_count"
+op = "eq"
+value = 125
+
+# Gate 14 in the NW room gate doorway z=10.0 (static in first 120 steps).
+[[asserts]]
+step = 120
+target = "entity"
+entity = 14
+field = "position.z"
+op = "between"
+min = 9.999
+max = 10.001
+
+# Ball 18 resting on the floor at y~-15.8.
+[[asserts]]
+step = 120
+target = "entity"
+entity = 18
+field = "position.y"
+op = "between"
+min = -15.801
+max = -15.799
+
+# Elevator platform 15 at top of its travel at tick 120 (~-13.90003,
+# pingpong range 2, speed 1).
+[[asserts]]
+step = 120
+target = "entity"
+entity = 15
+field = "position.y"
+op = "between"
+min = -13.901
+max = -13.899
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 0
+field = "position.y"
+op = "between"
+min = -15.761
+max = -15.759
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 1
+field = "position.y"
+op = "between"
+min = -15.401
+max = -15.399
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 2
+field = "position.y"
+op = "between"
+min = -15.651
+max = -15.649
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 7
+field = "position.y"
+op = "between"
+min = -15.551
+max = -15.549
+
+# Moving platform 21 slides along +X (x=11 base; pingpong range 2, speed 1):
+# tick 60 at x~12.0, tick 120 at far end x~13.0; y/z stay fixed.
+[[asserts]]
+step = 60
+target = "entity"
+entity = 21
+field = "position.x"
+op = "between"
+min = 11.99
+max = 12.01
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 21
+field = "position.x"
+op = "between"
+min = 12.99
+max = 13.01
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 21
+field = "position.y"
+op = "between"
+min = -15.901
+max = -15.899

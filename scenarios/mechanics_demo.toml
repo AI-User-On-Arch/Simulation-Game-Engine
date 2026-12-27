@@ -1,0 +1,193 @@
+# Mechanics demo: walls/bridge/curved wall, conveyor, button->door, elevator.
+seed = 41
+fixed_dt = 0.016666667
+half_extent = 6.0
+gravity = [0.0, -9.81, 0.0]
+damping = 0.05
+restitution = 0.2
+friction = 0.35
+substeps = 4
+
+[kinds.player]
+behavior = "physics"
+shape = "capsule"
+asset = "runner_v2"
+params = { size = { type = "f32", default = 0.24, min = 0.05, max = 0.4 }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.1, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.02, min = 0.0, max = 1.0 }, collider_height = { type = "f32", default = 1.0, min = 0.3, max = 4.0 } }
+
+[kinds.crate]
+behavior = "physics"
+shape = "cube"
+asset = "crate"
+params = { size = { type = "f32", default = 0.3, min = 0.08, max = 0.5 }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.2, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.45, min = 0.0, max = 1.0 } }
+
+[kinds.wall]
+behavior = "static"
+shape = "box"
+asset = "wall"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.wall_tall]
+behavior = "static"
+shape = "box"
+asset = "wall_tall"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.bridge]
+behavior = "static"
+shape = "box"
+asset = "bridge"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.elevator_platform]
+behavior = "static"
+shape = "box"
+asset = "elevator_platform"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.button]
+behavior = "static"
+shape = "box"
+asset = "button"
+params = { size = { type = "f32", default = 0.05, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.door]
+behavior = "static"
+shape = "box"
+asset = "door"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.wall_curved]
+behavior = "static"
+shape = "box"
+asset = "wall_curved"
+params = { size = { type = "f32", default = 0.5, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+[kinds.conveyor]
+behavior = "static"
+shape = "box"
+asset = "conveyor"
+params = { size = { type = "f32", default = 0.1, min = 0.05, max = 1.0 }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.5, min = 0.0, max = 1.0 } }
+
+# Player (id 0): spawn center-south clear.
+[[entities]]
+kind = "player"
+position = [-1.5, -5.76, -4.5]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.24 }
+
+# Wall corridor station (left): 2.0x1.0x0.25 and 2.0x2.0x0.25 panels.
+[[entities]]
+kind = "wall"
+position = [-4.2, -5.5, -1.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 0.5, 0.125] }]
+
+[[entities]]
+kind = "wall_tall"
+position = [-4.2, -5.0, -3.0]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.0, 1.0, 0.125] }]
+
+# Curved wall (right-top): 90-degree arc r=1.0 th=0.25 h=1.0.
+[[entities]]
+kind = "wall_curved"
+position = [2.5, -5.5, 3.5]
+collider_arc = { radius = 1.0, thickness = 0.25, height = 1.0, start_angle = 0.0, arc_deg = 90.0 }
+
+# Bridge (top-center): 3.0x0.3x0.8 slab, top y=-5.7.
+[[entities]]
+kind = "bridge"
+position = [0.0, -5.85, 4.2]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [1.5, 0.15, 0.4] }]
+
+# Conveyor (right-center): 0.9x0.28x2.0 belt, dir +Z speed 1.5, top y=-5.72.
+[[entities]]
+kind = "conveyor"
+position = [2.5, -5.86, -3.5]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.45, 0.14, 1.0] }]
+conveyor = { dir = "+z", speed = 1.5 }
+
+# Crate (id 6) resting on the conveyor belt; carried toward +Z.
+[[entities]]
+kind = "crate"
+position = [2.5, -5.42, -3.8]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+# Button (id 7): pressure plate linked to door "gate"; cap top y=-5.89.
+[[entities]]
+kind = "button"
+position = [-1.5, -5.945, -2.2]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.2, 0.055, 0.2] }]
+trigger_door = "gate"
+
+# Door (id 8): 1.0x1.6x0.12 panel, swing open while button pressed.
+[[entities]]
+kind = "door"
+name = "gate"
+position = [-1.5, -5.2, -0.8]
+collider_boxes = [{ center = [0.0, 0.0, 0.0], half_extents = [0.5, 0.8, 0.06] }]
+door = { open = "swing" }
+
+# Elevator platform (id 9): 1.2x0.12x1.2 deck on the floor, pingpong Y 2.0 speed 1.0.
+# Entity base at lowest allowed y=-5.9 (floor -6 + size 0.1); deck top -5.78.
+[[entities]]
+kind = "elevator_platform"
+position = [4.0, -5.9, 2.0]
+collider_boxes = [{ center = [0.0, 0.06, 0.0], half_extents = [0.6, 0.06, 0.6] }]
+elevator = { axis = "y", range = 2.0, speed = 1.0, mode = "pingpong", phase = 0.0 }
+
+# Crate (id 10) resting on the deck top (y=-5.78 + 0.3 = -5.48).
+[[entities]]
+kind = "crate"
+position = [4.0, -5.48, 2.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+[[asserts]]
+step = 0
+target = "entity_count"
+op = "eq"
+value = 11
+
+[[asserts]]
+step = 120
+target = "entity_count"
+op = "eq"
+value = 11
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 0
+field = "position.y"
+op = "between"
+min = -5.761
+max = -5.759
+
+# Conveyor carried crate 6 along +Z (well past its start z=-3.8).
+[[asserts]]
+step = 120
+target = "entity"
+entity = 6
+field = "position.z"
+op = "gt"
+value = -2.8
+
+# Elevator rider crate 10 lifted/returned on platform (pingpong range 2, speed 1:
+# at tick 120 time=2s, offset=2.0 => deck top -3.78, rider y=-3.48).
+[[asserts]]
+step = 120
+target = "entity"
+entity = 10
+field = "position.y"
+op = "between"
+min = -3.49
+max = -3.47
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 7
+field = "position.y"
+op = "between"
+min = -5.951
+max = -5.939

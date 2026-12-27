@@ -1,0 +1,30 @@
+format_version = 1
+run_id = "run-3259b3f65aab9a06"
+scenario_path = "/home/Arch/AI/Local_AI_Coding/Engines/Game Engine/scenarios/physics_demo.toml"
+scenario_hash = "cf750aec73f2b62e"
+seed = 2
+fixed_dt = 0.016666668
+engine_version = "0.1.0"
+source = "sweep"
+steps = 60
+sample_every = 6
+sample_count = 11
+entity_count = 21
+initial_state_hash = "27b7bd01d8661627"
+final_state_hash = "a43560073b50e3d8"
+tags = [
+    "experiment=physics-seeds",
+    "generated=yes",
+    "physics",
+    "sweep",
+    "variant=sweep-0001",
+]
+notes = "Physics demo seed sweep (seeds 1-4)"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "52744e110078fa65"
+events_total = 1156
+
+[events_by_kind]
+dynamic_pair = 532
+wall = 624

@@ -1,0 +1,27 @@
+format_version = 1
+run_id = "run-b2cb8fff91fdb618"
+scenario_path = "scenarios/demo.toml"
+scenario_hash = "e76fc26a1795667b"
+seed = 41
+fixed_dt = 0.016666668
+engine_version = "0.1.0"
+source = "experiment"
+steps = 120
+sample_every = 10
+sample_count = 13
+entity_count = 256
+initial_state_hash = "178dbe2b6f8fe4c0"
+final_state_hash = "a228625269c936dd"
+tags = [
+    "difficulty=easy",
+    "generated=yes",
+    "group=baseline",
+]
+notes = "baseline particle run"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "91653c4ce695bb3b"
+events_total = 200
+
+[events_by_kind]
+wall = 200

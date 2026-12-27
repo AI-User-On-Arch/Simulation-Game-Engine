@@ -1,0 +1,40 @@
+# Process definitions: inputs -> outputs by mass fraction, rate in kg/s of
+# input, minimum reactor temperature in C, and energy factor in kJ per kg
+# of input processed. Input ratios sum to 1.0 and output ratios sum to 1.0,
+# so every processed kilogram becomes exactly one kilogram of outputs.
+
+[[processes]]
+id = "soy_press"
+name = "Soybean Pressing"
+rate_kg_per_s = 2.0
+temperature_c = 80.0
+energy_factor = 120.0
+inputs = [{ resource = "soybean", ratio = 1.0 }]
+outputs = [
+    { resource = "soy_oil", ratio = 0.18 },
+    { resource = "soy_meal", ratio = 0.82 },
+]
+
+[[processes]]
+id = "wheat_mill"
+name = "Wheat Milling"
+rate_kg_per_s = 1.5
+temperature_c = 20.0
+energy_factor = 45.0
+inputs = [{ resource = "wheat", ratio = 1.0 }]
+outputs = [
+    { resource = "flour", ratio = 0.72 },
+    { resource = "bran", ratio = 0.28 },
+]
+
+[[processes]]
+id = "milk_separate"
+name = "Milk Separation"
+rate_kg_per_s = 3.0
+temperature_c = 45.0
+energy_factor = 30.0
+inputs = [{ resource = "milk", ratio = 1.0 }]
+outputs = [
+    { resource = "cream", ratio = 0.09 },
+    { resource = "skim_milk", ratio = 0.91 },
+]

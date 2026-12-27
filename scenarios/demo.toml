@@ -1,0 +1,20 @@
+# Demo scenario: 256 bouncing particles in a 1x1x1 box (half_extent = 1.0).
+# This file is the single source of truth; edit it (or let an AI edit it) instead of code.
+seed = 41
+fixed_dt = 0.016666667
+half_extent = 1.0
+
+# Explicit entities: kind + position + optional velocity + per-entity params.
+[[entities]]
+kind = "particle"
+position = [0.2, 0.35, -0.15]
+velocity = [0.45, -0.3, 0.6]
+params = { size = 0.05 }
+
+# Bulk spawn rule: 255 more particles => 256 total.
+[[spawn]]
+kind = "particle"
+count = 255
+distribution = "uniform"
+region = { type = "box", min = [-0.6, -0.6, -0.6], max = [0.6, 0.6, 0.6] }
+overrides = { size = { min = 0.03, max = 0.06 }, speed = { min = 0.25, max = 0.95 } }

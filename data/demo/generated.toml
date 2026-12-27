@@ -1,0 +1,5 @@
+generated = true
+kind = "demo"
+purpose = "data-ui-testing"
+note = "Generated test data; not real simulation/game captures"
+writers = ["scripts/gen-storage.sh", "scripts/gen-analysis.sh"]

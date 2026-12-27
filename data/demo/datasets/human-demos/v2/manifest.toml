@@ -1,0 +1,46 @@
+format_version = 1
+name = "human-demos"
+version = 2
+kind = "demonstrations"
+tags = [
+    "domain=human",
+    "generated=yes",
+    "use=bc",
+]
+notes = "Human demonstration"
+record_schema = "engine-data/record/v3"
+
+[[members]]
+run_id = "run-d170ccc9c9e5420c"
+
+[[members]]
+run_id = "run-f79eb563d29b6d11"
+
+[splits]
+test = []
+
+[[splits.train]]
+run_id = "run-d170ccc9c9e5420c"
+
+[[splits.val]]
+run_id = "run-f79eb563d29b6d11"
+
+[stats]
+run_count = 2
+record_count = 32
+entity_count_at_start = 42
+
+[stats.split_record_counts]
+train = 16
+val = 16
+
+[lineage]
+run_ids = [
+    "run-d170ccc9c9e5420c",
+    "run-f79eb563d29b6d11",
+]
+scenario_hashes = ["a3f1c68be37b6b6d"]
+final_state_hashes = [
+    "7c7280c4487f7601",
+    "a9e95739ce4119e5",
+]

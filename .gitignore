@@ -1,0 +1,8 @@
+/target/
+**/__pycache__/
+*.pyc
+.opencode/artifacts/*
+!.opencode/artifacts/data-ui-review.md
+.DS_Store
+*.swp
+*~

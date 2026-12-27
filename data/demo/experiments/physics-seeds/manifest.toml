@@ -1,0 +1,81 @@
+format_version = 1
+experiment_id = "physics-seeds"
+name = "Physics demo seed sweep"
+base_scenario = "/home/Arch/AI/Local_AI_Coding/Engines/Game Engine/scenarios/physics_demo.toml"
+base_scenario_hash = "a3f1c68be37b6b6d"
+steps = 60
+sample_every = 6
+status = "completed"
+variant_count = 4
+tags = [
+    "sweep",
+    "physics",
+    "generated=yes",
+]
+notes = "Physics demo seed sweep (seeds 1-4)"
+run_ids = [
+    "run-acef4ab48ad5efb4",
+    "run-3259b3f65aab9a06",
+    "run-4ee15922d07df7a6",
+    "run-79c0080973bde185",
+]
+
+[[variants]]
+index = 0
+name = "sweep-0000"
+origin = "sweep"
+scenario_hash = "3bb3f78ee9d4f7fb"
+seed = 1
+run_id = "run-acef4ab48ad5efb4"
+initial_state_hash = "17fd226b56cd4972"
+final_state_hash = "0a27ce86c7b2f867"
+data_hash = "a0bdd465d00b77da"
+sample_count = 11
+
+[variants.overrides]
+seed = 1
+
+[[variants]]
+index = 1
+name = "sweep-0001"
+origin = "sweep"
+scenario_hash = "cf750aec73f2b62e"
+seed = 2
+run_id = "run-3259b3f65aab9a06"
+initial_state_hash = "27b7bd01d8661627"
+final_state_hash = "a43560073b50e3d8"
+data_hash = "52744e110078fa65"
+sample_count = 11
+
+[variants.overrides]
+seed = 2
+
+[[variants]]
+index = 2
+name = "sweep-0002"
+origin = "sweep"
+scenario_hash = "e762ba286530c041"
+seed = 3
+run_id = "run-4ee15922d07df7a6"
+initial_state_hash = "685a051a3853a14d"
+final_state_hash = "a9e9e827f4feb6d1"
+data_hash = "80033ad5b1b10548"
+sample_count = 11
+
+[variants.overrides]
+seed = 3
+
+[[variants]]
+index = 3
+name = "sweep-0003"
+origin = "sweep"
+scenario_hash = "a4cf16168e571ae4"
+seed = 4
+run_id = "run-79c0080973bde185"
+initial_state_hash = "b734f1a027427669"
+final_state_hash = "2541994af3dfc7ad"
+data_hash = "af9f9486603de0ac"
+sample_count = 11
+
+[variants.overrides]
+seed = 4

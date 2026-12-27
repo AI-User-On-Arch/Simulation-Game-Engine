@@ -1,0 +1,10 @@
+[package]
+name = "engine-sweep"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+engine-core = { path = "../engine-core" }
+engine-data = { path = "../engine-data" }
+serde.workspace = true
+toml.workspace = true

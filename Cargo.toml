@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+bytemuck = { version = "1", features = ["derive"] }
+eframe = "0.38.1"
+egui = "0.38.1"
+egui-wgpu = "0.38.1"
+glam = "0.34"
+hecs = "0.11"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+wgpu = "30"
+
+[profile.dev.package."*"]
+opt-level = 1

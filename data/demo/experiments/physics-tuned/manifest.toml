@@ -1,0 +1,88 @@
+format_version = 1
+experiment_id = "physics-tuned"
+name = "Physics tuned variants"
+base_scenario = "/home/Arch/AI/Local_AI_Coding/Engines/Game Engine/scenarios/physics_demo.toml"
+base_scenario_hash = "a3f1c68be37b6b6d"
+steps = 48
+sample_every = 4
+status = "completed"
+variant_count = 4
+tags = [
+    "sweep",
+    "tuned",
+    "generated=yes",
+]
+notes = "Seed sweep + named variants with param/fixed_dt overrides"
+run_ids = [
+    "run-bdf7b293c4c0a9f6",
+    "run-7d5507560fae9600",
+    "run-00b6cae1165d4cf5",
+    "run-fc4fd952922694ea",
+]
+
+[[variants]]
+index = 0
+name = "sweep-0000"
+origin = "sweep"
+scenario_hash = "8c68c4e61dcb3d35"
+seed = 7
+run_id = "run-bdf7b293c4c0a9f6"
+initial_state_hash = "2646321088217d62"
+final_state_hash = "8ad424b471e10505"
+data_hash = "6c7065eeeac46474"
+sample_count = 13
+
+[variants.overrides]
+seed = 7
+
+[[variants]]
+index = 1
+name = "sweep-0001"
+origin = "sweep"
+scenario_hash = "0c13791b5af06c78"
+seed = 8
+run_id = "run-7d5507560fae9600"
+initial_state_hash = "0650770f03f4a853"
+final_state_hash = "ea3f61d68558cd3c"
+data_hash = "7f8cdcd590936a64"
+sample_count = 13
+
+[variants.overrides]
+seed = 8
+
+[[variants]]
+index = 2
+name = "lively"
+origin = "named"
+scenario_hash = "62d7d16ecefe6173"
+seed = 21
+run_id = "run-00b6cae1165d4cf5"
+initial_state_hash = "adcf8d244a8e00a9"
+final_state_hash = "9b8cc0d35a8424a5"
+data_hash = "5908541c68bc2acb"
+sample_count = 13
+
+[variants.overrides]
+seed = 21
+
+[variants.overrides.params]
+restitution = 0.9
+
+[[variants]]
+index = 3
+name = "damped"
+origin = "named"
+scenario_hash = "1318cd016beb0c80"
+seed = 22
+run_id = "run-fc4fd952922694ea"
+initial_state_hash = "dc13ea4585264f74"
+final_state_hash = "c98918054d71a6e0"
+data_hash = "600286ba21ac4982"
+sample_count = 13
+
+[variants.overrides]
+seed = 22
+fixed_dt = 0.0125
+
+[variants.overrides.params]
+damping = 0.6

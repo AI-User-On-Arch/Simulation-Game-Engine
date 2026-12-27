@@ -1,0 +1,24 @@
+# Game control sidecar for scenarios/game_demo.toml (load with engine-game).
+[controls]
+kind = "player"        # resolves to entity id 0 (first entity of kind "player")
+move_impulse = 2.0
+jump_impulse = 4.7
+move_plane = "xz"      # right = +X, forward = +Z, jump = +Y
+control_mode = "continuous"  # held keys drive velocity continuously (capped)
+grab_key = "KeyE"            # grab edge: pick up nearest box / place while carrying
+throw_key = "5"              # throw edge: launch carried box (digit 5 / Key5)
+carry_reach = 0.9            # pickup reach: center distance <= reach + box size
+carry_offset = 0.55          # carried box forward anchor offset
+carry_height = 0.5           # carried box height above player center
+throw_speed = 6.0            # release horizontal speed along facing
+throw_up = 1.5               # release upward speed
+
+[controls.keys]
+left = "KeyA"
+right = "KeyD"
+forward = "KeyW"
+back = "KeyS"
+jump = "Space"
+
+# No [objective] block: game_demo is a free-roam level that never stops
+# (status stays Running; controls only).

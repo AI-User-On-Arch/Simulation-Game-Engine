@@ -1,0 +1,29 @@
+format_version = 1
+run_id = "run-6e17a1532bd22841"
+scenario_path = "/home/Arch/AI/Local_AI_Coding/Engines/Game Engine/scenarios/demo.toml"
+scenario_hash = "aa117451b5a9f4e7"
+seed = 12
+fixed_dt = 0.016666668
+engine_version = "0.1.0"
+source = "sweep"
+steps = 60
+sample_every = 5
+sample_count = 13
+entity_count = 256
+initial_state_hash = "52b99eba7430beaa"
+final_state_hash = "ac43aee28f9eef38"
+tags = [
+    "baseline",
+    "experiment=demo-seeds",
+    "generated=yes",
+    "sweep",
+    "variant=sweep-0001",
+]
+notes = "Particle demo seed sweep (seeds 11-13)"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "4767aca6e228fc9a"
+events_total = 26
+
+[events_by_kind]
+wall = 26

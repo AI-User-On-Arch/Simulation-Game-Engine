@@ -1,0 +1,39 @@
+format_version = 1
+run_id = "run-4d273e5ddbf7bba7"
+scenario_path = "scenarios/game_demo.toml"
+scenario_hash = "7ece101cb328b49d"
+seed = 41
+fixed_dt = 0.016666668
+engine_version = "0.1.0"
+source = "policy"
+run_type = "game"
+steps = 240
+sample_every = 10
+sample_count = 25
+entity_count = 125
+initial_state_hash = "2c5201b4deb745b6"
+final_state_hash = "169562414f1784ab"
+tags = [
+    "generated=yes",
+    "group=game",
+    "outcome=won",
+]
+notes = "game demo: reach-zone win"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "ab4f2627becaff7e"
+action_script_hash = "d43b3deebce46dec"
+events_total = 8060
+actions_total = 116
+
+[game]
+objective = true
+status = "Won"
+ticks = 116
+
+[events_by_kind]
+static_obstacle = 1920
+wall = 6140
+
+[actions_by_kind]
+set_velocity = 116

@@ -1,0 +1,67 @@
+format_version = 1
+name = "particle-bench"
+version = 1
+kind = "evaluation"
+tags = [
+    "domain=baseline",
+    "generated=yes",
+    "use=bench",
+]
+notes = "Particle + obstacle benchmark"
+record_schema = "engine-data/record/v3"
+
+[[members]]
+run_id = "run-e6ece5fc22ae0ce7"
+
+[[members]]
+run_id = "run-c01431d86fcb33f0"
+
+[[members]]
+run_id = "run-6e17a1532bd22841"
+
+[[members]]
+run_id = "run-3642dc08e5cd3bfc"
+
+[splits]
+val = []
+test = []
+
+[[splits.train]]
+run_id = "run-e6ece5fc22ae0ce7"
+
+[[splits.train]]
+run_id = "run-c01431d86fcb33f0"
+
+[[splits.train]]
+run_id = "run-6e17a1532bd22841"
+
+[[splits.train]]
+run_id = "run-3642dc08e5cd3bfc"
+
+[stats]
+run_count = 4
+record_count = 50
+entity_count_at_start = 824
+
+[stats.split_record_counts]
+train = 50
+
+[lineage]
+run_ids = [
+    "run-3642dc08e5cd3bfc",
+    "run-6e17a1532bd22841",
+    "run-c01431d86fcb33f0",
+    "run-e6ece5fc22ae0ce7",
+]
+scenario_hashes = [
+    "140be8c688619073",
+    "228398ccacfb628e",
+    "50a351d11a0e643c",
+    "aa117451b5a9f4e7",
+]
+final_state_hashes = [
+    "38641fc7d27918bf",
+    "ac43aee28f9eef38",
+    "e11985c509c7a150",
+    "fe6a3af3f70f8d34",
+]

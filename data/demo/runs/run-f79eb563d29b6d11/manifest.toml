@@ -1,0 +1,28 @@
+format_version = 1
+run_id = "run-f79eb563d29b6d11"
+scenario_path = "scenarios/physics_demo.toml"
+scenario_hash = "a3f1c68be37b6b6d"
+seed = 41
+fixed_dt = 0.016666668
+engine_version = "0.1.0"
+source = "policy"
+steps = 60
+sample_every = 4
+sample_count = 16
+entity_count = 21
+initial_state_hash = "d6f0a92d0850dce4"
+final_state_hash = "a9e95739ce4119e5"
+tags = [
+    "difficulty=medium",
+    "generated=yes",
+    "group=policy",
+]
+notes = "policy rollout on physics demo"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "d60efeec50a216fa"
+events_total = 1127
+
+[events_by_kind]
+dynamic_pair = 532
+wall = 595

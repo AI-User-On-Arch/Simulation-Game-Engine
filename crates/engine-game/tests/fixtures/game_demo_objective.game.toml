@@ -1,0 +1,20 @@
+# Test-local sidecar: game_demo controls + the old reach-zone objective for
+# objective/win-path tests (the real scenarios/game_demo.game.toml has no objective).
+[controls]
+kind = "player"
+move_impulse = 2.0
+jump_impulse = 4.7
+move_plane = "xz"
+control_mode = "continuous"
+
+[controls.keys]
+left = "KeyA"
+right = "KeyD"
+forward = "KeyW"
+back = "KeyS"
+jump = "Space"
+
+[objective]
+type = "reach_zone"
+center = [9.0, -15.76, -5.0]
+radius = 0.5

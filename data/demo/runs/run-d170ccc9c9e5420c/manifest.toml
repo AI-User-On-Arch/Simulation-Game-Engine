@@ -1,0 +1,28 @@
+format_version = 1
+run_id = "run-d170ccc9c9e5420c"
+scenario_path = "scenarios/physics_demo.toml"
+scenario_hash = "a3f1c68be37b6b6d"
+seed = 41
+fixed_dt = 0.016666668
+engine_version = "0.1.0"
+source = "human_demo"
+steps = 90
+sample_every = 6
+sample_count = 16
+entity_count = 21
+initial_state_hash = "d6f0a92d0850dce4"
+final_state_hash = "7c7280c4487f7601"
+tags = [
+    "difficulty=hard",
+    "generated=yes",
+    "group=human",
+]
+notes = "human demonstration run"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "945dc1367944866b"
+events_total = 2072
+
+[events_by_kind]
+dynamic_pair = 772
+wall = 1300

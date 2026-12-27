@@ -1,0 +1,124 @@
+# Walkable multi-box static stairs test (asset props/stairs/stairs.json).
+# Player (sphere physics) holds forward (+Z) and climbs 6 steps, each 0.2 rise,
+# to the top (1.2 high). The static `stairs` entity uses `collider_boxes` (6
+# AABBs, relative to entity position; order matches asset `collider_steps`):
+# box i center y = -0.5 + 0.1*i, half y = 0.1 + 0.1*i (i=0..5),
+# center z = -0.75 + 0.3*i, half z = 0.15, center x = 0, half x = 0.6.
+# Entity position [0, -3.9, 0] with half_extent 4.5 (floor y = -4.5) puts the
+# collider base on the floor and the top step surface at y = -3.3.
+seed = 41
+fixed_dt = 0.016666667
+half_extent = 4.5
+gravity = [0.0, -9.81, 0.0]
+damping = 0.05
+restitution = 0.2
+friction = 0.35
+substeps = 4
+
+[kinds.player]
+behavior = "physics"
+shape = "capsule"
+asset = "runner_v2"
+params = { size = { type = "f32", default = 0.24, min = 0.05, max = 0.4, unit = "world units" }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.1, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.02, min = 0.0, max = 1.0 }, collider_height = { type = "f32", default = 1.0, min = 0.3, max = 4.0, unit = "world units" } }
+
+[kinds.stairs]
+behavior = "static"
+shape = "box"
+asset = "stairs"
+params = { size = { type = "f32", default = 0.6, min = 0.05, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.0, min = 0.0, max = 1.0 } }
+
+[kinds.crate]
+behavior = "physics"
+shape = "cube"
+asset = "crate"
+params = { size = { type = "f32", default = 0.3, min = 0.08, max = 0.5, unit = "world units" }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.0, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.2, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.45, min = 0.0, max = 1.0 } }
+
+# Player (id 0) in front of the stairs.
+[[entities]]
+kind = "player"
+position = [0.0, -4.1, -1.8]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.24 }
+
+# Multi-box static stairs (id 1): 6 steps matching asset collider_steps.
+[[entities]]
+kind = "stairs"
+position = [0.0, -3.9, 0.0]
+params = { size = 0.6 }
+collider_boxes = [
+    { center = [0.0, -0.5, -0.75], half_extents = [0.6, 0.1, 0.15] },
+    { center = [0.0, -0.4, -0.45], half_extents = [0.6, 0.2, 0.15] },
+    { center = [0.0, -0.3, -0.15], half_extents = [0.6, 0.3, 0.15] },
+    { center = [0.0, -0.2, 0.15], half_extents = [0.6, 0.4, 0.15] },
+    { center = [0.0, -0.1, 0.45], half_extents = [0.6, 0.5, 0.15] },
+    { center = [0.0, 0.0, 0.75], half_extents = [0.6, 0.6, 0.15] },
+]
+
+# A crate resting on the floor beside the stairs (id 2).
+[[entities]]
+kind = "crate"
+position = [-1.8, -4.2, -1.8]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.3 }
+
+# A small crate resting on the TOP step (id 3), offset to the left edge so the
+# player's climb path (x = 0) stays clear: top surface y=-3.3 => center -3.18.
+[[entities]]
+kind = "crate"
+position = [-0.42, -3.18, 0.75]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.12 }
+
+[[asserts]]
+step = 0
+target = "entity_count"
+op = "eq"
+value = 4
+
+[[asserts]]
+step = 120
+target = "entity_count"
+op = "eq"
+value = 4
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 0
+field = "position.y"
+op = "between"
+min = -4.261
+max = -4.259
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 1
+field = "position.y"
+op = "between"
+min = -3.901
+max = -3.899
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 2
+field = "position.y"
+op = "between"
+min = -4.201
+max = -4.199
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 3
+field = "position.y"
+op = "between"
+min = -3.181
+max = -3.179
+
+[[asserts]]
+step = 120
+target = "state_hash"
+op = "eq"
+hash = "c28023614f907712"

@@ -1,0 +1,30 @@
+format_version = 1
+run_id = "run-fc4fd952922694ea"
+scenario_path = "/home/Arch/AI/Local_AI_Coding/Engines/Game Engine/scenarios/physics_demo.toml"
+scenario_hash = "1318cd016beb0c80"
+seed = 22
+fixed_dt = 0.0125
+engine_version = "0.1.0"
+source = "sweep"
+steps = 48
+sample_every = 4
+sample_count = 13
+entity_count = 21
+initial_state_hash = "dc13ea4585264f74"
+final_state_hash = "c98918054d71a6e0"
+tags = [
+    "experiment=physics-tuned",
+    "generated=yes",
+    "sweep",
+    "tuned",
+    "variant=damped",
+]
+notes = "Seed sweep + named variants with param/fixed_dt overrides"
+record_schema = "engine-data/record/v3"
+data_file = "data.jsonl"
+data_hash = "600286ba21ac4982"
+events_total = 901
+
+[events_by_kind]
+dynamic_pair = 424
+wall = 477

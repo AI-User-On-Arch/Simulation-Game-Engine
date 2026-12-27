@@ -1,0 +1,65 @@
+format_version = 1
+experiment_id = "demo-seeds"
+name = "Particle demo seed sweep"
+base_scenario = "/home/Arch/AI/Local_AI_Coding/Engines/Game Engine/scenarios/demo.toml"
+base_scenario_hash = "e76fc26a1795667b"
+steps = 60
+sample_every = 5
+status = "completed"
+variant_count = 3
+tags = [
+    "sweep",
+    "baseline",
+    "generated=yes",
+]
+notes = "Particle demo seed sweep (seeds 11-13)"
+run_ids = [
+    "run-c01431d86fcb33f0",
+    "run-6e17a1532bd22841",
+    "run-3642dc08e5cd3bfc",
+]
+
+[[variants]]
+index = 0
+name = "sweep-0000"
+origin = "sweep"
+scenario_hash = "228398ccacfb628e"
+seed = 11
+run_id = "run-c01431d86fcb33f0"
+initial_state_hash = "530ba047a29da641"
+final_state_hash = "38641fc7d27918bf"
+data_hash = "6dc685df2dac8cfe"
+sample_count = 13
+
+[variants.overrides]
+seed = 11
+
+[[variants]]
+index = 1
+name = "sweep-0001"
+origin = "sweep"
+scenario_hash = "aa117451b5a9f4e7"
+seed = 12
+run_id = "run-6e17a1532bd22841"
+initial_state_hash = "52b99eba7430beaa"
+final_state_hash = "ac43aee28f9eef38"
+data_hash = "4767aca6e228fc9a"
+sample_count = 13
+
+[variants.overrides]
+seed = 12
+
+[[variants]]
+index = 2
+name = "sweep-0002"
+origin = "sweep"
+scenario_hash = "50a351d11a0e643c"
+seed = 13
+run_id = "run-3642dc08e5cd3bfc"
+initial_state_hash = "3a404ffbd735eb6f"
+final_state_hash = "e11985c509c7a150"
+data_hash = "3a2648aea3ec94d0"
+sample_count = 13
+
+[variants.overrides]
+seed = 13

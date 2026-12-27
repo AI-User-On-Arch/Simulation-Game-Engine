@@ -1,0 +1,211 @@
+# Physics demo scenario (32x32 arena, half_extent = 16, floor y = -16): rich sandbox exercising
+# gravity, launches, sphere/crate collisions, stacked crates toppling, bouncy vs
+# dead restitution/damping, floor friction and static box obstacles/bumpers.
+# Kinds: ball/bouncy/dead/crate/obstacle/bumper.
+# Import/run: cargo run -q -p headless -- run scenarios/physics_demo.toml --steps 120
+seed = 41
+fixed_dt = 0.016666667
+half_extent = 16.0
+gravity = [0.0, -9.81, 0.0]
+damping = 0.03
+restitution = 0.7
+friction = 0.08
+substeps = 4
+
+# Bouncy ball kind: high restitution, low damping/friction.
+[kinds.bouncy]
+behavior = "physics"
+shape = "dodecahedron"
+params = { size = { type = "f32", default = 0.07, min = 0.005, max = 0.25, unit = "world units" }, speed = { type = "f32", default = 0.6, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.95, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.12, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.02, min = 0.0, max = 10.0 } }
+
+# Dead ball kind: low restitution, high damping/friction.
+[kinds.dead]
+behavior = "physics"
+shape = "capsule"
+params = { size = { type = "f32", default = 0.09, min = 0.005, max = 0.25, unit = "world units" }, speed = { type = "f32", default = 0.4, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.12, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.45, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.7, min = 0.0, max = 10.0 } }
+
+# Static bumper kind: immovable AABB collider with very high restitution.
+[kinds.bumper]
+behavior = "static"
+shape = "box"
+params = { size = { type = "f32", default = 0.12, min = 0.005, max = 1.0, unit = "world units" }, restitution = { type = "f32", default = 0.98, min = 0.0, max = 1.0 }, friction = { type = "f32", default = 0.1, min = 0.0, max = 1.0 } }
+
+# Dynamic box/cube kind (AABB collider, half-extent = size).
+[kinds.crate]
+behavior = "physics"
+shape = "cube"
+asset = "crate"
+params = { size = { type = "f32", default = 0.12, min = 0.05, max = 0.25, unit = "world units" }, speed = { type = "f32", default = 0.0, min = 0.0, max = 10.0, unit = "world units/s" }, restitution = { type = "f32", default = 0.25, min = 0.0, max = 1.0 }, damping = { type = "f32", default = 0.2, min = 0.0, max = 10.0 }, friction = { type = "f32", default = 0.6, min = 0.0, max = 1.0 } }
+
+[kinds.ball]
+behavior = "physics"
+shape = "icosahedron"
+
+[kinds.obstacle]
+behavior = "static"
+shape = "box"
+
+# Static colliders (entity ids 0..3): floor obstacles spread across the arena
+# and a bouncy bumper; all rest on the floor (y = -16 + size).
+[[entities]]
+kind = "obstacle"
+position = [-4.0, -15.65, 0.0]
+params = { size = 0.35 }
+
+[[entities]]
+kind = "obstacle"
+position = [4.0, -15.65, 0.0]
+params = { size = 0.35 }
+
+[[entities]]
+kind = "obstacle"
+position = [1.5, -15.65, -3.0]
+params = { size = 0.35 }
+
+[[entities]]
+kind = "bumper"
+position = [0.0, -15.7, 3.2]
+params = { size = 0.3 }
+
+# Dynamic explicit entities (ids 4..11): launched balls, stacked crates, crates.
+[[entities]]
+kind = "ball"
+position = [-3.2, -15.9, 0.0]
+velocity = [2.5, 0.2, 0.1]
+params = { size = 0.09 }
+
+[[entities]]
+kind = "bouncy"
+position = [4.6, -15.9, -2.6]
+velocity = [-2.5, 0.0, 0.0]
+params = { size = 0.08 }
+
+[[entities]]
+kind = "dead"
+position = [-4.5, -15.9, 2.8]
+velocity = [2.2, 0.0, 0.0]
+params = { size = 0.09 }
+
+# Stacked crates to topple (3-crate vertical stack on the floor).
+[[entities]]
+kind = "crate"
+position = [0.0, -15.82, 0.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.18 }
+
+[[entities]]
+kind = "crate"
+position = [0.0, -15.46, 0.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.18 }
+
+[[entities]]
+kind = "crate"
+position = [0.0, -15.1, 0.0]
+velocity = [0.0, 0.0, 0.0]
+params = { size = 0.18 }
+
+# Low-friction crate projectile aimed at the stack.
+[[entities]]
+kind = "crate"
+position = [-1.4, -15.0, 0.0]
+velocity = [3.5, 0.0, 0.0]
+params = { size = 0.2, friction = 0.05, damping = 0.02 }
+
+# Crate launched at the right wall (wall bounce + friction).
+[[entities]]
+kind = "crate"
+position = [5.0, -14.5, 1.8]
+velocity = [3.0, 0.0, 0.0]
+params = { size = 0.12, friction = 0.1, restitution = 0.5, damping = 0.05 }
+
+# Spawns: falling loose balls + crates spread across the larger arena.
+[[spawn]]
+kind = "ball"
+count = 6
+distribution = "uniform"
+region = { type = "box", min = [-3.2, -14.6, 2.2], max = [-0.6, -13.6, 4.4] }
+overrides = { size = { min = 0.04, max = 0.06 }, speed = { min = 0.0, max = 0.4 } }
+
+[[spawn]]
+kind = "crate"
+count = 3
+distribution = "uniform"
+region = { type = "box", min = [2.4, -14.6, -4.6], max = [4.4, -13.8, -2.8] }
+overrides = { size = { min = 0.06, max = 0.09 }, speed = { min = 0.0, max = 0.3 } }
+
+[[asserts]]
+step = 0
+target = "entity_count"
+op = "eq"
+value = 21
+
+[[asserts]]
+step = 120
+target = "entity_count"
+op = "eq"
+value = 21
+
+[[asserts]]
+step = 120
+target = "mean_speed"
+op = "between"
+min = 0.05
+max = 3.0
+
+[[asserts]]
+step = 120
+target = "min_speed"
+op = "ge"
+value = 0.0
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 0
+field = "position.y"
+op = "between"
+min = -15.651
+max = -15.649
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 3
+field = "position.y"
+op = "between"
+min = -15.701
+max = -15.699
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 4
+field = "position.y"
+op = "between"
+min = -15.91
+max = -4.09
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 9
+field = "position.x"
+op = "between"
+min = 0.15
+max = 3.0
+
+[[asserts]]
+step = 120
+target = "entity"
+entity = 10
+field = "position.x"
+op = "between"
+min = -3.5
+max = 1.0
+
+[[asserts]]
+step = 120
+target = "state_hash"
+op = "eq"
+hash = "83bbc8ee9a059cc5"

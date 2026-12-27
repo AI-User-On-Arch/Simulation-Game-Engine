@@ -1,0 +1,49 @@
+format_version = 1
+name = "supervised-pairs"
+version = 4
+kind = "supervised_pairs"
+tags = [
+    "domain=baseline",
+    "generated=yes",
+    "use=supervised",
+]
+notes = "Particle baseline supervised pairs"
+record_schema = "engine-data/record/v3"
+
+[[members]]
+run_id = "run-c01431d86fcb33f0"
+
+[[members]]
+run_id = "run-b2cb8fff91fdb618"
+
+[splits]
+test = []
+
+[[splits.train]]
+run_id = "run-c01431d86fcb33f0"
+
+[[splits.val]]
+run_id = "run-b2cb8fff91fdb618"
+
+[stats]
+run_count = 2
+record_count = 26
+entity_count_at_start = 512
+
+[stats.split_record_counts]
+train = 13
+val = 13
+
+[lineage]
+run_ids = [
+    "run-b2cb8fff91fdb618",
+    "run-c01431d86fcb33f0",
+]
+scenario_hashes = [
+    "228398ccacfb628e",
+    "e76fc26a1795667b",
+]
+final_state_hashes = [
+    "38641fc7d27918bf",
+    "a228625269c936dd",
+]

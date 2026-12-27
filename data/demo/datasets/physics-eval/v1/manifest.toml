@@ -1,0 +1,67 @@
+format_version = 1
+name = "physics-eval"
+version = 1
+kind = "evaluation"
+tags = [
+    "domain=physics",
+    "generated=yes",
+    "tier=core",
+]
+notes = "Physics seed sweep evaluation"
+record_schema = "engine-data/record/v3"
+
+[[members]]
+run_id = "run-acef4ab48ad5efb4"
+
+[[members]]
+run_id = "run-3259b3f65aab9a06"
+
+[[members]]
+run_id = "run-4ee15922d07df7a6"
+
+[[members]]
+run_id = "run-79c0080973bde185"
+
+[splits]
+val = []
+test = []
+
+[[splits.train]]
+run_id = "run-acef4ab48ad5efb4"
+
+[[splits.train]]
+run_id = "run-3259b3f65aab9a06"
+
+[[splits.train]]
+run_id = "run-4ee15922d07df7a6"
+
+[[splits.train]]
+run_id = "run-79c0080973bde185"
+
+[stats]
+run_count = 4
+record_count = 44
+entity_count_at_start = 84
+
+[stats.split_record_counts]
+train = 44
+
+[lineage]
+run_ids = [
+    "run-3259b3f65aab9a06",
+    "run-4ee15922d07df7a6",
+    "run-79c0080973bde185",
+    "run-acef4ab48ad5efb4",
+]
+scenario_hashes = [
+    "3bb3f78ee9d4f7fb",
+    "a4cf16168e571ae4",
+    "cf750aec73f2b62e",
+    "e762ba286530c041",
+]
+final_state_hashes = [
+    "0a27ce86c7b2f867",
+    "2541994af3dfc7ad",
+    "a43560073b50e3d8",
+    "a9e9e827f4feb6d1",
+]
