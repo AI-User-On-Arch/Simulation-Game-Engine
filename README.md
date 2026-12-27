@@ -1,80 +1,73 @@
-# Graphical_Simulation — AI-first simulation engine
+# Graphical_Simulation — AI-first simulation & game engine
 
-Rust simulation engine built **AI-first and data-driven**: a plain-text TOML **scenario file is the single source of truth**. The AI authors/edits scenarios and verifies via the headless CLI; the human uses the windowed **Scene Editor** (visual override, edits saved back) and **Data** mode (organize collected runs into datasets). The goal is to work **mostly with AI** generating/iterating content and scene work, with human tools to intervene and correct; today's AI-first authoring vs the planned fuller AI iterative generation with human correction tools is noted in `ARCHITECTURE.md` / `docs/delayed-work.md`. Also generates training data (runs, datasets, sweeps) and analysis/statistics over stored runs. Architecture: `ARCHITECTURE.md`; rules: `AGENTS.md`.
+Graphical_Simulation is a deterministic, data-driven Rust simulation/game engine for Linux.
+A plain-text TOML **scenario file is the single source of truth**; the core is headless,
+fixed-timestep and reproducible.
+
+**AI-first:** AI authors and iterates scenarios, data, assets and tests through headless,
+machine-readable tools (the `headless` CLI, TOML manifests, `scripts/verify-all.sh`). The
+windowed app is the human-facing layer for visual review, override and correction: **Scene
+Editor**, **Game** play window and **Data** mode (Storage/Analysis).
+
+## Features
+
+- **Scenarios & physics**: deterministic TOML scenarios (kinds, entities, groups, spawn rules,
+  asserts, `extends`), AABB/sphere/capsule collision, ramps, stairs, doors, elevators,
+  conveyors, seesaws, mud pads, bridges, triggers and game controls.
+- **3D assets**: 42 procedurally generated low-poly assets with JSON/GLB manifests and clip
+  animations, loaded by the wgpu renderer.
+- **Windowed app**: Scene Editor (`Edit`/`View`, picking, snapping, transforms, undo/redo,
+  Save/Save As, validation, Debug window), `Simulation`/`Game` modes, play window with
+  Shift run, jump, carry/throw and controls overlay (`F1`).
+- **Data Storage/Analysis**: collect runs, curate versioned datasets, run experiments/sweeps,
+  verify stores, export JSONL/CSV, write zero-copy `Export for Analysis` reference marks and
+  inspect read-only plots; `data/demo` is a generated demo store.
+- **Testing**: workspace tests, headless behavior probes, game input harness
+  (`--auto-inputs`/`--input-fifo`), private `sway-test` screenshot checks and the safe baseline
+  `./scripts/verify-all.sh` (reports in `docs/testing/reports/`).
+
+## Requirements
+
+- Linux with a Vulkan-capable GPU/driver (wgpu/Vulkan via winit + egui/eframe)
+- Rust stable toolchain (Cargo workspace)
+- Optional: headless Blender only to regenerate assets (`scripts/blender_*.py`)
 
 ## Quick start
 
-```text
-./scripts/build.sh                        # compile windowed app -> target/release/demo (--debug / --workspace)
-./run.sh                                  # launch built app: Scene Editor, default Simulation scenarios/assets_playground.toml (32×32, 41 assets), starts stopped
-./run.sh scenarios/demo.toml              # old 256-particle bounce demo (explicit)
-./run.sh scenarios/physics.toml           # 56-body obstacle physics demo (explicit)
-./run.sh scenarios/assets_playground.toml # explicit pure Simulation 32×32 sandbox: 41 assets (no sidecar; same as default)
-./run.sh --game                           # Game sub-mode: scenarios/game_demo.toml + sidecar (▶ Run opens clean play window)
-./run.sh --play scenarios/game_demo.toml  # clean game play window directly (--play=<path> also accepted)
-./run.sh --2d | --fullscreen              # start in 2D / viewport-only Scene Editor
-./run.sh --data --data-dir <store_dir>    # Data mode: curate/organize collected runs & datasets for AI training (Storage) + read-only Analysis plots
-./run.sh --data --data-dir data/demo      # Data mode with the generated demo store (GENERATED DEMO DATA banner)
+```bash
+./scripts/build.sh                 # compile release app -> target/release/demo
+./run.sh                           # Scene Editor, default Simulation assets_playground.toml
+./run.sh --game                    # Game sub-mode: game_demo.toml + sidecar
+./run.sh --play scenarios/game_demo.toml   # clean play window directly
+./run.sh --data --data-dir data/demo       # Data mode (generated demo store)
+./run.sh scenarios/physics_demo.toml       # explicit 32x32 physics arena
+./scripts/verify-all.sh            # headless baseline: tests, scenarios, assets, data/demo
 ```
 
-`scripts/build.sh` compiles release by default and prints the binary path; `./run.sh` only launches the already-built binary (never compiles; missing -> `not built yet: run scripts/build.sh first`, exit 1; `ENGINE_DEBUG=1` selects debug). Only the user opens the app on the desktop (also Work Board RUN button). Explicit scenario paths with a matching `<stem>.game.toml` sidecar open in Game automatically; sidecar-less paths (e.g. `assets_playground.toml`) stay Simulation.
+`./run.sh` never compiles; only the user launches the GUI on the desktop. Headless commands:
+`headless schema|check|run|record|runs|dataset|stats|verify|sweep|play` (see
+`docs/ai-authoring.md` and `docs/data-collection.md`).
 
-3D assets (`assets/`) are generated content — regenerate with `blender -b --python scripts/blender_assets.py` (headless Blender 5.3; JSON/GLB byte-identical, `.blend` reference-only); details `assets/README.md`; verify with `headless assets . --verify` (42 assets / 8 scenarios / 96 refs, 0 problems, none unused). Loader/part rendering landed (`engine-render/src/assets.rs`, all 42 manifest assets: 239 part slots / 6184 tris / 17730 JSON verts; fallbacks `player`→runner / `crate`→crate; 18 `engine-render` asset tests). Scenario `kind.asset` metadata, entity groups (`[[groups]]` + outliner tree/inspector/transforms) and `--set` overrides are landed. 8 mechanics props are present and bound in `scenarios/game_demo.toml` and `scenarios/mechanics_demo.toml`: `wall`, `wall_tall`, `bridge`, `elevator_platform`, `button`, `door`, `wall_curved`, `conveyor`; `wall_tall_1m` (1.0×2.0×0.25 m filler panel, `game_demo`) and 26 more static props from `scripts/blender_props2.py` (`ball`, `ball_heavy`, `bridge_high`, `moving_platform`, `rotating_platform`, `door_slide`, `lever`, `spring_pad`, `key`, `target`, `checkpoint`, `spikes`, `seesaw`, `crate_breakable`, `launcher`, `wind_fan`, `vent`, `pad_ice`, `pad_mud`, `tree`, `tree_pine`, `rock`, `bush`, `fence`, `hedge`, `sign`) are manifest-registered too; 41 assets are bound in pure-Simulation `scenarios/assets_playground.toml` and `wall_tall_1m` in `scenarios/game_demo.toml`. Asset colors are natural/semantic; the UI Look B palette is UI-only (`assets/README.md`). `scripts/blender_object.py` (`runner_v2`: 20 parts, facing cues, clips `run` 20 f loop athletic — thigh ±48°, knee 124°, arm swing ±44°, lean 13° — / `jump` 16 f / `carry_run` 20 f loop / `grab` 8 f / `carry` 12 f loop / `stairs_up` + `stairs_down` 16 f loops; JSON 638352 B sha `df6011ed…`) and `scripts/blender_stairs.py` (`stairs`: 8 parts / 88 tris) are manifest-registered.
+## Repository layout
 
-Demo data: `data/demo/` is a generated store (17 runs / 3 experiments / 7 datasets / 23 versions / 4 marker-only Analysis reference marks; `generated.toml` marker + `generated=yes` tags; game fixture Won ticks 116 / Lost ticks 120; `verify data/demo --all` 40/40 ok). Split scripts: `scripts/gen-storage.sh` wipes/rebuilds storage + marker, `scripts/gen-analysis.sh` writes the 4 marker-only Analysis reference marks (Storage dataset versions) deterministically without wiping storage, `scripts/gen-data.sh` wraps both. Data mode shows the orange `GENERATED DEMO DATA — not real simulation/game captures` banner + `generated` chips (`COLLECTED DATA` without marker). Quick queries: `headless runs data/demo --source sweep --json`, `--game-status won`, `--objective-only --min-ticks 100`, `headless experiments data/demo`, `headless dataset list data/demo`, `headless analysis list data/demo`, `headless stats data/demo --dataset physics-eval`, `--dataset game-eval`.
-
-## Background rebuilds and workflow
-
-Optional auto-build watcher while editing (never launches GUI): `nohup scripts/auto-build.sh >/dev/null 2>&1 &` (polls fingerprint of `crates apps scenarios scripts assets Cargo.toml Cargo.lock` every 60s; `--interval S`, `--debug`, `--idle-exit MINS`, `--once`; runs `scripts/build.sh` on change; logs `/tmp/opencode/engine-autobuild.log`, last build `/tmp/opencode/engine-autobuild.last.log`, lock `/tmp/opencode/engine-autobuild.lock`; skips if cargo holds target lock). Stop: `pkill -f scripts/auto-build.sh`.
-
-- **Pause/stop rule:** stop background jobs (auto-build watcher, `sway-test` sessions, spawned play windows) and leave the tree compiling/clean (report failing checks).
-- **Start/resume rule:** check state first — restart watcher (record PID), rebuild/verify `target/release/demo` (`scripts/build.sh` or watcher tick/log), confirm worker assignments.
-- **Workers:** two warm anchor sessions — **B** (app/render) and **D** (core/physics/game); workers stay on their own area (Blender worker only Blender/assets; Docs worker only docs jobs, never code/assets/cleanup/deletes). Bounded isolated jobs (docs batches, Blender single objects, audits) use a fresh temp specialist with tight scope/budget only when the user explicitly says to spawn one; otherwise reuse an idle worker. **Never spawn a new worker/temp session, or delete/archive any worker/temp session, unless the user explicitly says to** — an unreachable worker or full cap is not permission; stop and ask. Temp sessions stay alive and reusable; cap 4 live workers. Never query session token usage unless asked. Full rules: `AGENTS.md`.
-
-## Repository map
-
-| Path | Role |
+| Path | Purpose |
 |---|---|
-| `crates/engine-core` | Headless deterministic core: fixed-timestep `hecs` world, seeded RNG, snapshot/state hash, scenario TOML (`load`/`save`/`validate`/`build`/`schema`, `extends`, `[[groups]]`, `[[asserts]]`, 10-shape metadata, `box`/`cube` AABB colliders, visual-only `rotation`/`asset`, `EntityAction`). |
-| `crates/engine-render` | wgpu (Vulkan on Linux) 2D/3D renderer: instanced scene, cameras, picking, ground-ray hits, `assets.rs` (`sim-asset-v1` loader/part meshes/animation, shape fallback). |
-| `crates/engine-app` | Windowed eframe/egui app: Scene Editor (locked 4-region layout + fullscreen; top bar `Simulation | Game`, `Edit | View` (starts Edit), transport, `Fullscreen (F11)`, `Reset layout`, `3D | 2D`, `Debug (F3)`; left `OBJECTS / STRUCTURE` buckets + type browser + palette; right `CONFIGS` tabs current-mode (`Simulation`/`Game`) + `Object` with selected-object header, snapping, validation click-to-select, Save As + unsaved-changes guard, Ctrl+Z/Y undo/redo; RMB orbit, left-drag pan/marquee, whole-object picking + hover readout, 2D XZ floor plan, dynamic zoom-out max; modal G/R/S + groups; Game sub-mode auto-opens for `.game.toml` sidecar + `▶ Run` play window + `Controls` overlay `F1`, Shift run, carry/place `E`, launch `5`, clips `run`/`carry_run`/`jump`/`grab`/`carry`/`stairs_*`, `perf.rs` 120-frame stats + `--perf`) and Data mode (`Storage | Analysis`, `Simulation | Game` type switch filtering Storage + Analysis, no viewport/collection: Storage source tabs `Runs │ Datasets │ Experiments │ Scenarios`, left type-aware 2x2 stats grid, `Smart views`, `Facets`, `Needed`, search/filter list, dataset versions/exports, `Export for Analysis` zero-copy mark; generated stores show the orange `GENERATED DEMO DATA` banner + `generated` chips, otherwise `COLLECTED DATA`; Analysis left `Data Storage for Analysis` + `Plots`, auto-selected read-only plots with legend). |
-| `crates/engine-data` | Collection + storage + analysis: record schema v3 (events/events_dropped + actions, action scripts), run manifests/store, `RunFilter` + game filters (`--game-status`/`--objective-only`/`--min-ticks`/`--max-ticks`), dataset manifests + versioned editing, JSONL/CSV export, `run_stats`/`dataset_coverage` (+ game summary), time series, diff, verify. |
-| `crates/engine-sweep` | Experiments/sweeps: Cartesian `[sweep]` + named `[[variants]]`, records runs as `RunSource::Sweep`, experiment manifest. |
-| `crates/engine-game` | Optional game input over `engine-core` public API: sidecar `GameConfig` (`kind`/`target`, impulses, `move_plane`, `control_mode` continuous default / legacy impulse, keys, optional `[objective]` `reach_zone` center/radius/optional `max_steps`; omitted = `NO_MAX_STEPS`/no limit), `GameInput`, `map_game_input`/`map_continuous_input`, `GameSession`/`GameStatus`; hash-neutral; `headless play` + manifest `[game]` + `games:` stats. |
-| `crates/engine-env` | Gym-style env: `reset`/`step`/`try_step`/`observe`, optional per-entity `Action.entity_action`, machine-readable `description()`. |
-| `crates/sim-food` | First domain crate (food production resources/processes/scenarios) over `engine-core`. |
-| `apps/headless` | Headless CLI (schema/check/run/record/runs/experiments/dataset/stats/verify/assets/play/sweep + legacy env batch runner). |
-| `apps/demo` | Windowed app entry point (loads a scenario; also `--smoke-save`). |
-| `scenarios/` | `physics_demo.toml` (explicit; 32×32 `half_extent` 16, floor -16, 21 entities, seed 41, 10 asserts; 120-step `d6f0a92d0850dce4` -> `83bbc8ee9a059cc5`); `assets_playground.toml` (default Simulation, pure Simulation, no sidecar; 32×32, 41 entities binding 41 assets (all but `wall_tall_1m`), seed 41, 5 asserts; `6725f436f394183b` -> `3d3bf544b4573c2d`); `physics_collisions.toml` (5 entities, `half_extent` 5, 9 asserts; `5abc8129d182d597` -> `84efe7a606b91d8e`); `physics.toml` (56 bodies; `2e20086e99a4a8d7` -> `e432385d1477aad4`); `demo.toml` (old 256-particle bounce; 60-step `9e1fa1b40746d408`); `game_demo.toml` + `game_demo.game.toml` (32×32 `half_extent` 16, floor -16, 125 entities = 3 sealed 12×12 rooms (`wall_tall_1m` 1 m fillers + `room_door`/`physics_door`/`mechanics_door`) + SE courtyard/garden, 9 `[[locations]]`; `runner_v2` player, `crate`, `crate_rounded`, `box_big`, `ramp_wedge` with `collider_ramp`, `stairs` with 6 `collider_boxes`, plus all 8 mechanics props `wall`, `wall_tall`, `bridge`, `elevator_platform`, `button`, `door` (`gate`), `wall_curved`, `conveyor`, and `moving_platform` X pingpong; 12 asserts, `control_mode="continuous"`, `move_impulse` 2.0, `jump_impulse` 4.7, `grab_key="KeyE"`, `throw_key="5"`, Shift run defaults, **no `[objective]`** -> free-roam always `Running`, no timer; initial `2c5201b4deb745b6` -> 120-step no-input `ecec1bdbd3331244`; 400-step right+forward play `30695ec2250077d7`; test-only fixture `crates/engine-game/tests/fixtures/game_demo_objective.game.toml` adds a reach-zone `[objective]` (wins tick 116, win-tick hash `4454a552ac26a238`; `--steps 240` final `169562414f1784ab`; post-win `--steps 260` final `3fa5600e497040df`)); `stairs_test.toml` + `stairs_test.game.toml` (4 entities, `half_extent` 4.5, seed 41, `runner_v2` + `stairs` with 6 `collider_boxes`, 7 asserts, `move_impulse` 1.5, `jump_impulse` 4.7; initial `0d376be0154f9e9b` -> 120-step `c28023614f907712`; wins tick 121); `mechanics_demo.toml` + `mechanics_demo.game.toml` (11 entities, `half_extent` 6, seed 41, 6 asserts; free-roam mechanics stage-1 level; all 8 mechanics props bound; `collider_ramp`, `collider_arc`, `conveyor`, `trigger_door` + `door`, `elevator`; initial `79877f10e18197ef` -> 120-step `f3ac942f92188e17`). |
-| `scripts/` | `build.sh`, `auto-build.sh`, `check.sh` (check/run/schema/record/runs/dataset/test/build/bench/smoke), `shot.sh` (private sway-test screenshots), `blender_assets.py`/`blender_object.py`/`blender_stairs.py`/`blender_props.py`/`blender_props2.py`, `gen-storage.sh` (wipes/rebuilds `data/demo/` runs/experiments/datasets + `generated.toml`/`generated=yes`), `gen-analysis.sh` (writes the 4 marker-only Analysis reference marks deterministically without wiping storage), `gen-data.sh` (wrapper: storage then analysis). Root `run.sh` launches built GUI. |
-| `assets/` | Generated 3D assets (`sim-asset-v1` JSON + `.glb`/`.blend` refs + `manifest.json`; 42 assets / 239 part slots / 6184 tris / 17730 verts): `runner` (8 parts, 572 tris), `runner_v2` (20 parts, 1100 tris, facing cues, clips `run`/`jump`/`carry_run`/`grab`/`carry`/`stairs_up`/`stairs_down`; athletic run; JSON 638352 B sha `df6011ed…`), `crate` (220), `crate_rounded` (188), `box_big` (44), `ramp_wedge` (32), `stairs` (8 parts, 88 tris, `collider_steps` -> `collider_boxes`), 8 mechanics props (`wall`, `wall_tall`, `bridge`, `elevator_platform`, `button`, `door`, `wall_curved`, `conveyor`) and the 27-prop `blender_props2.py` batch (`ball` … `sign` + `wall_tall_1m`); details `assets/README.md`. |
-| `data/demo/` | Generated demo data store (17 runs / 3 experiments / 7 datasets / 23 versions / 4 marker-only Analysis reference marks; `verify --all` 40/40 ok); `generated.toml` + `generated=yes` tags; rebuild storage with `scripts/gen-storage.sh`, reference marks with `scripts/gen-analysis.sh`, or both via `scripts/gen-data.sh`. |
-| `.opencode/checks.json` | Visual checks `scene3d`, `scene2d`, `data`, `fullscreen` via `scripts/shot.sh`. |
+| `crates/` | Workspace crates: core, data, sweep, game, env, render, app, `sim-food` |
+| `apps/` | `headless` CLI and `demo` windowed app |
+| `scenarios/` | TOML scenarios and `.game.toml` sidecars |
+| `assets/` | Generated `sim-asset-v1` JSON/GLB assets and `manifest.json` |
+| `data/demo/` | Generated demo store (runs, experiments, datasets, Analysis marks) |
+| `scripts/` | Build, watcher, screenshot, Blender asset and data/verify scripts |
+| `docs/` | Guides, testing evidence/reports and project rules |
 
 ## Documentation
 
-- `ARCHITECTURE.md` — architecture, data flow, scenario format, simulation core, locked UI constraints (§7), CLI summary, rendering, roadmap pointer (`docs/delayed-work.md`).
-- `AGENTS.md` — project rules (no desktop GUI launches during verification, docs current, locked UI, machine-readable AI interfaces, no domain logic in core, Blender job rule, worker workflow).
-- `docs/ai-authoring.md` — AI scenario authoring: schema, TOML fields/kinds/physics/asserts/extends, CLI reference, determinism, recording, sweeps, 3D assets, game controls, env/actions, editor-saved shape.
-- `docs/editor-guide.md` — Scene Editor layout/controls (left `OBJECTS / STRUCTURE` type browser/palette, right `CONFIGS` tabs current-mode + `Object`, top bar `3D|2D`, `Debug (F3)` stage-1 window/Locations, Save As + unsaved guard, undo/redo, snapping, validation click-to-select), fullscreen, Data mode (`Storage | Analysis`, `Simulation | Game` type switch filtering Storage + Analysis; Storage curates runs/datasets for AI training, `Export for Analysis` writes only a zero-copy reference mark; Analysis resolves marks to Storage files for read-only `Plots` with legend; `Reset layout`, generated-store banner/chips), Game sub-mode/play window (auto-opens for `.game.toml` sidecar; controls overlay `F1`, Shift run, carry/throw), sway-test verification, room/wall verification with reference screenshots `docs/testing/game/screenshots/room-wrong-example.png` / `room-correct-example.png`.
-- `docs/data-collection.md` — collection, storage, versioned dataset editing, experiments/sweeps, statistics/coverage, exports, run types/analysis reference marks.
-- `docs/benchmarks.md` — measured `engine-core` baseline and recommendations.
-- `docs/testing/README.md` — test layers (headless behavior probes, planned `--ui-script` UI harness, `--auto-inputs`/`--input-fifo`, fresh screenshot review), regression rule, automation matrix, Simulation test-bench requirement, evidence dirs `docs/testing/game/` + `docs/testing/simulations/` + shared `reports/`, `scripts/verify-all.sh` baseline.
-- `docs/delayed-work.md` — all planned/deferred items delayed for later (**not implemented yet**), organized by area.
-- `docs/queued-work.md` — agreed implementation items queued/in progress now/next (**not yet implemented**), grouped by owner.
-
-## Current status
-
-**Implemented:** scenario TOML (kinds/entities/groups/spawn/asserts/extends), deterministic core, physics (`physics`/`static`, `box`/`cube` AABB colliders, contacts, substeps), mechanics stage 1 (static `collider_ramp`/`collider_arc`/`collider_boxes`, `conveyor`, `trigger_door` + `door` [interactive doors via `door.interact`], kinematic `elevator`, seesaw pivot planks `seesaw_*`, mud pads `mud_speed_factor`, `bridge` deck+rail and `bridge_high` deck/rail/underpass colliders; door metadata `open_angle_deg` 90° / `open_dir` "-Z" — open-door visual rendering is still broken, not fixed), visual-only `rotation`/`asset`, headless CLI (schema/check/run/record/runs/experiments/dataset/stats/verify/assets/play/sweep + entity-action env), windowed Scene Editor with transport/fullscreen/save-back/Save As + unsaved-changes guard, Ctrl+Z/Y undo/redo, left `OBJECTS / STRUCTURE` buckets + type browser + palette, right `CONFIGS` tabs (current-mode + `Object`), snapping, validation click-to-select, top-bar `3D|2D` + `Debug (F3)` window (stage 1: `[[locations]]` Go/Info/camera, tests pending), RMB orbit + left-drag pan/marquee, whole-object picking + hover readout, 2D XZ floor plan, dynamic zoom-out max (`half_extent × 5`), `[[locations]]` schema, Game sub-mode auto-opens for `.game.toml` sidecar + play window with controls overlay `F1`, Shift run + `run`/`carry_run` clips, generic carry/place `E` (movable bodies ≤ `max_carry_size` 0.35, `E` priority place→grab→interactive door), launch `5`, Data mode `Storage | Analysis` with type-filtered Analysis marks (search/filters/selection, dataset versions/coverage, experiments/scenarios, `Data Storage for Analysis` + `Plots`, `Export for Analysis` zero-copy reference marks, `CHARTS`), RunType `game`/`simulation` + `--type`/`--from-type`, `engine-env` per-entity actions. **Delayed work (planned, not implemented):** tracked in `docs/delayed-work.md` (incl. planned AI-assisted iterative scene generation with human correction tools); actively queued/next items are in `docs/queued-work.md`.
-
-## Testing / verification
-
-```text
-cargo build --workspace
-cargo test --workspace          # full workspace test suite
-./scripts/verify-all.sh         # safe headless baseline: cargo test + check/run all scenarios + assets verify + verify data/demo
-scripts/check.sh test
-scripts/check.sh check scenarios/physics.toml   # OK scenarios/physics.toml: 56 entities
-```
-
-Test layers, regression rule, automation matrix and evidence conventions: `docs/testing/README.md` (latest PASS report `docs/testing/reports/2026-12-27-verify-all.md`; historical FAIL snapshot `docs/testing/reports/verify-all-baseline.md`). Visual checks run in a **private invisible sway session**, never on the user's desktop: `scripts/shot.sh <scene3d|scene2d|data|fullscreen> [out.png]` or `harness_visual_check` for checks in `.opencode/checks.json`. Never launch the GUI on the desktop during automated checks; only the user opens it via `./run.sh`. Play-window playtests inject real input with `sway-test type "text"` / `key <key>` / `hold w --ms N` / persistent `down`/`up` (wait for window focus; first keyboard call starts the helper ~300 ms; raw `sway-test wtype` fallback only), with `--auto-inputs`/`--input-fifo` as fallback.
+- [`docs/project-reference.md`](docs/project-reference.md) — full moved project reference
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — architecture, scenario format, core simulation, UI rules
+- [`AGENTS.md`](AGENTS.md) — project rules and worker workflow
+- [`docs/ai-authoring.md`](docs/ai-authoring.md) — scenario schema, physics, controls, CLI
+- [`docs/editor-guide.md`](docs/editor-guide.md) — Scene Editor, Data mode, play window, visual checks
+- [`docs/data-collection.md`](docs/data-collection.md) — collection, sweeps, datasets, stats
+- [`docs/testing/README.md`](docs/testing/README.md) — test layers, matrix, evidence and baselines
+- [`docs/queued-work.md`](docs/queued-work.md) / [`docs/delayed-work.md`](docs/delayed-work.md) — planned/deferred work
+- [`assets/README.md`](assets/README.md) — asset pipeline, manifest files and conventions
